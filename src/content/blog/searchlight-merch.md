@@ -1,5 +1,5 @@
 ---
-title: "The Studio Email I Didn't Delete"
+title: "Mogging u to death in a Limited Edition Japanese Black Swan T-shirt"
 date: 2026-07-11
 description: "Taste Log #1: Searchlight Pictures' merch shop, why prestige cinema optimizes for affiliation over recognition, and six pieces turning film moods into wearable objects."
 tags: ["taste-log", "culture", "branding", "film"]
