@@ -2,9 +2,16 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="About" description="About Serigne Mourtallah M'backe Faye.">
+<BaseLayout
+  title="About"
+  description="Serigne Mourtallah M'backe Faye — Data Platform Engineering Manager at Colgate-Palmolive, Columbia Venture Community organizer, and writer."
+>
   <article class="reading-surface">
     <div class="page-intro">
+      <div class="card-meta">
+        <span class="badge badge-accent">NYC / Newark</span>
+        <span class="badge">Shadow Moses Island</span>
+      </div>
       <h1>About</h1>
       <p class="page-lead">
         Serigne Mourtallah M'backe Faye — pronounced <em>Moo-tuh-LAH</em>.
@@ -13,20 +20,125 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
     <div class="prose">
       <p>
-        I'm a Solutions Architect working with ETL, CI/CD, data infrastructure,
-        machine learning, and enterprise business process innovation—after
-        previous chapters across business development (sales), venture,
-        journalism, and creative writing.
+        I'm a <strong>Data Platform Engineering Manager</strong> at{' '}
+        <strong>Colgate-Palmolive</strong>, where I've spent the last five
+        years building enterprise data infrastructure—going from parallelized
+        Airflow-on-Kubernetes pipelines to owning the organization's{' '}
+        <strong>2027 platform roadmap</strong> across developer platform, core
+        infrastructure, CI/CD, and multi-warehouse architecture (Snowflake,
+        Starburst, Apache Iceberg, and dbt).
       </p>
 
       <p>
-        I studied Statistics at Columbia (arriving there by way of a few
-        Political Science classes I really liked) and fell in love with data—its
-        opportunities, craft, and the challenges it presents.
+        Right now I'm focused on the{' '}
+        <strong>state, correctness, and cost problems</strong> that decide
+        whether AI agents actually hold up in production—building sandboxed
+        agentic workflows at work and open-source benchmarks like{' '}
+        <code>agent-state-lab</code> outside of it. On the creative side, I also
+        like building bridges between ML and culture (like{' '}
+        <a
+          href="https://github.com/mourtallah/provenance-ai"
+          target="_blank"
+          rel="noopener noreferrer"
+        >provenance-ai</a>, an AI art-history discovery tool).
       </p>
+
+      <p>
+        Outside of platform engineering, I stay close to founders and early-stage
+        investing. I previously worked as a Venture Associate at{' '}
+        <strong>Social Impact Capital</strong> (a $30M Seed/Series A fund) and
+        serve on the Global Board of the{' '}
+        <strong>Columbia Venture Community (CVC)</strong> as Operations Lead and
+        organizer of CVC's Annual NYC Pitch Night. Before tech and venture, I
+        had earlier chapters in sales, journalism, and creative writing.
+      </p>
+
+      <h2>Trajectory</h2>
+      <ul class="timeline">
+        <li>
+          <span class="timeline-date">2023 – NOW</span>
+          <div>
+            <strong>Data Platform Engineering Manager (Platform Owner)</strong> ·
+            Colgate-Palmolive
+            <p class="timeline-sub">
+              2027 platform roadmap, 14-dev platform modernization,
+              Snowflake–Starburst multi-warehouse &amp; Iceberg architecture,
+              and agentic developer workflows.
+            </p>
+          </div>
+        </li>
+        <li>
+          <span class="timeline-date">2024 – 2026</span>
+          <div>
+            <strong>Global Board Operations Lead &amp; Pitch Night Organizer</strong> ·
+            Columbia Venture Community
+            <p class="timeline-sub">
+              Led planning and execution for CVC's 13th Annual NYC Pitch Night
+              and community founder programs.
+            </p>
+          </div>
+        </li>
+        <li>
+          <span class="timeline-date">2021 – 2023</span>
+          <div>
+            <strong>Data Engineer</strong> · Colgate-Palmolive
+            <p class="timeline-sub">
+              Parallel Python ETL in Airflow on Kubernetes and a 50+ container
+              ELT platform serving 12 global data teams.
+            </p>
+          </div>
+        </li>
+        <li>
+          <span class="timeline-date">2020</span>
+          <div>
+            <strong>Venture Associate</strong> · Social Impact Capital
+            <p class="timeline-sub">
+              Seed/Series A deal sourcing, diligence, and automated deal-flow
+              tooling.
+            </p>
+          </div>
+        </li>
+        <li>
+          <span class="timeline-date">EDUCATION</span>
+          <div>
+            <strong>M.S. Information Systems</strong>, NJIT (2024) ·{' '}
+            <strong>B.A. Statistics</strong>, Columbia University (2019) ·{' '}
+            <strong>A.A. Liberal Arts</strong>, DCCC (2015)
+          </div>
+        </li>
+      </ul>
 
       <div class="quote-card">
         <p>"There are no facts, only interpretations."</p>
+      </div>
+
+      <h2>Elsewhere</h2>
+      <div class="hero-actions" style="margin-bottom: 1.75rem;">
+        <a
+          class="btn"
+          href="https://www.linkedin.com/in/mourtallah"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          LINKEDIN ↗
+        </a>
+        <a
+          class="btn"
+          href="https://github.com/mourtallah"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GITHUB ↗
+        </a>
+        <a
+          class="btn"
+          href="https://x.com/_mourtallah"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          X / @_MOURTALLAH ↗
+        </a>
+        <a class="btn" href="/feed.xml">RSS FEED</a>
       </div>
 
       <h2>Colophon</h2>
