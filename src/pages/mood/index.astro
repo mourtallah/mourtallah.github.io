@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { REELS } from '../../data/reels';
+
+const currentReels = REELS.filter((r) => r.era === 'current');
+---
+
+<BaseLayout title="Mood" description="Current public mood board and background cinema reels.">
+  <div class="section-block">
+    <div class="mood-header-row">
+      <div class="page-intro" style="margin-bottom:0">
+        <h1>Mood</h1>
+        <p class="page-lead">
+          Current visual notebook—every reel here (plus the 2024 archive) cycles
+          randomly in the background on each visit.
+        </p>
+      </div>
+      <a class="btn" href="/mood/archive/">2024 ARCHIVE →</a>
+    </div>
+  </div>
+
+  <div class="mood-masonry">
+    {
+      currentReels.map((reel) => (
+        <figure class="mood-item">
+          <img src={reel.gif} alt={reel.alt} loading="lazy" />
+          <figcaption class="mood-caption">
+            <span>{reel.code} · {reel.label}</span>
+            <button
+              type="button"
+              class="mood-use-btn"
+              data-set-reel={reel.id}
+            >
+              USE AS BACKDROP
+            </button>
+          </figcaption>
+        </figure>
+      ))
+    }
+  </div>
+
+  <script is:inline>
+    (() => {
+      document.querySelectorAll('[data-set-reel]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-set-reel');
+          if (id && typeof window.__setCinemaReel === 'function') {
+            window.__setCinemaReel(id);
+          }
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

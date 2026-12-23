@@ -1,0 +1,93 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Projects & Papers"
+  description="Research papers, statistical analyses, and web projects by Mourtallah."
+>
+  <div class="section-block">
+    <div class="page-intro" style="margin-bottom:0">
+      <h1>Projects &amp; Papers</h1>
+      <p class="page-lead">
+        Selected statistical research, mathematical proofs, and interactive web
+        projects.
+      </p>
+    </div>
+  </div>
+
+  <div class="card-stack">
+    <article class="card">
+      <div class="card-meta">
+        <span class="badge badge-accent">Research Paper · PDF</span>
+        <span class="badge">Apr 2020</span>
+        <span class="badge">Statistics &amp; Political Economy</span>
+      </div>
+      <h2>
+        <a href="/projects/MoneyInPolitics/MoneyInPolitics.pdf">
+          Money in Politics: An Analysis of 2016 California Ballot Propositions
+          Contributions and Voting Outcomes
+        </a>
+      </h2>
+      <p>
+        An exploratory analysis of contributions made to support or oppose the
+        2016 California ballot propositions, including statistical tests
+        comparing funding between successful and failed propositions and
+        evaluating the relationship between contributions and proposition
+        success using logistic regression.
+      </p>
+      <a class="card-action" href="/projects/MoneyInPolitics/MoneyInPolitics.pdf">
+        READ PDF →
+      </a>
+    </article>
+
+    <article class="card">
+      <div class="card-meta">
+        <span class="badge badge-accent">Math Paper · PDF</span>
+        <span class="badge">Mar 2019</span>
+        <span class="badge">Linear Algebra</span>
+      </div>
+      <h2>
+        <a href="/projects/DoubleAngles/DoubleAngles.pdf">
+          Proving the Double Angle Identities with Euclidean Transformations
+        </a>
+      </h2>
+      <p>
+        An alternate proof of the double angle identities using rotations and a
+        reflection in two-dimensional space to derive the matrix representation
+        for a reflection about an arbitrary line in ℝ².
+      </p>
+      <a class="card-action" href="/projects/DoubleAngles/DoubleAngles.pdf">
+        READ PDF →
+      </a>
+    </article>
+
+    <article class="card">
+      <div class="card-meta">
+        <span class="badge">Interactive Web App</span>
+        <span class="badge">Archive</span>
+      </div>
+      <h2>
+        <a
+          href="https://mourtallah.github.io/first-news-app/build/index.html"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          First News App
+        </a>
+      </h2>
+      <p>
+        An interactive data journalism web application originally linked from
+        the first version of mourtallah.com.
+      </p>
+      <a
+        class="card-action"
+        href="https://mourtallah.github.io/first-news-app/build/index.html"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        LAUNCH PROJECT ↗
+      </a>
+    </article>
+  </div>
+</BaseLayout>

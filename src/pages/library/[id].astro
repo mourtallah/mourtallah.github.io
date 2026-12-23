@@ -1,0 +1,54 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const books = await getCollection('library');
+  return books.map((book) => ({
+    params: { id: book.id },
+    props: { book },
+  }));
+}
+
+const { book } = Astro.props;
+const { Content } = await render(book);
+---
+
+<BaseLayout title={book.data.title} description={book.data.summary}>
+  <article class="reading-surface">
+    <header class="article-header">
+      <h1>{book.data.title}</h1>
+      <div class="article-meta">
+        <span class="badge badge-accent">Book Notes</span>
+        <span>by {book.data.author}</span>
+      </div>
+    </header>
+
+    <div class="details-toolbar">
+      <button type="button" class="details-btn" id="expand-all">EXPAND ALL</button>
+      <button type="button" class="details-btn" id="collapse-all">COLLAPSE ALL</button>
+    </div>
+
+    <div class="prose" id="book-notes">
+      <Content />
+    </div>
+
+    <a class="back-link" href="/library/">← BACK TO LIBRARY</a>
+  </article>
+
+  <script is:inline>
+    (() => {
+      const container = document.getElementById('book-notes');
+      const expand = document.getElementById('expand-all');
+      const collapse = document.getElementById('collapse-all');
+      if (!container || !expand || !collapse) return;
+
+      expand.addEventListener('click', () => {
+        container.querySelectorAll('details').forEach((d) => (d.open = true));
+      });
+      collapse.addEventListener('click', () => {
+        container.querySelectorAll('details').forEach((d) => (d.open = false));
+      });
+    })();
+  </script>
+</BaseLayout>

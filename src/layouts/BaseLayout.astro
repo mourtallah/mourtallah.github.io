@@ -1,0 +1,450 @@
+---
+import '../styles/global.css';
+import { REELS } from '../data/reels';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const SITE_TITLE = 'The Mind of Mourtallah (pronounced Moo-tuh-LAH)';
+const DEFAULT_DESCRIPTION =
+  'vc, data, infra, ml & arts of all kind || somewhere chillin on Shadow Moses Island';
+
+const { title, description = DEFAULT_DESCRIPTION } = Astro.props;
+const pageTitle = title ? `${title} — Mourtallah` : SITE_TITLE;
+const pathname = Astro.url.pathname;
+
+const navLinks = [
+  { href: '/blog/', label: 'blog' },
+  { href: '/daily-log/', label: 'log' },
+  { href: '/projects/', label: 'projects' },
+  { href: '/library/', label: 'library' },
+  { href: '/mood/', label: 'mood' },
+  { href: '/about/', label: 'about' },
+];
+
+const currentReels = REELS.filter((r) => r.era === 'current');
+const archiveReels = REELS.filter((r) => r.era === 'archive-2024');
+const reelsPayload = REELS.map(({ id, code, label, video, poster }) => ({
+  id,
+  code,
+  label,
+  video,
+  poster,
+}));
+
+function isActive(href: string): boolean {
+  return pathname.startsWith(href);
+}
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='.9em'%20font-size='90'%3E⚡%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={SITE_TITLE}
+      href="/feed.xml"
+    />
+    <meta property="og:site_name" content={SITE_TITLE} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <script is:inline>
+      (() => {
+        const storedTheme = localStorage.getItem('theme');
+        if (storedTheme === 'light' || storedTheme === 'dark') {
+          document.documentElement.setAttribute('data-theme', storedTheme);
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <!-- Full-bleed looping cinema backdrop -->
+    <div id="cinema-backdrop" class="cinema-backdrop" aria-hidden="true">
+      <video
+        id="cinema-video"
+        class="cinema-video"
+        autoplay
+        loop
+        muted
+        playsinline
+      ></video>
+    </div>
+    <div class="cinema-scrim" aria-hidden="true"></div>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/">
+          <span class="brand-mark" aria-hidden="true">⚡</span>
+          <span>Mourtallah</span>
+        </a>
+
+        <div class="header-right">
+          <nav class="site-nav" aria-label="Primary">
+            {
+              navLinks.map((link) => (
+                <a href={link.href} class={isActive(link.href) ? 'active' : ''}>
+                  {link.label}
+                </a>
+              ))
+            }
+          </nav>
+
+          <button
+            id="theme-toggle"
+            class="theme-toggle"
+            type="button"
+            aria-label="Toggle color theme"
+            title="Toggle dark/light mode"
+          >
+            <svg
+              id="icon-sun"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path>
+              <path d="M12 20v2"></path>
+              <path d="m4.93 4.93 1.41 1.41"></path>
+              <path d="m17.66 17.66 1.41 1.41"></path>
+              <path d="M2 12h2"></path>
+              <path d="M20 12h2"></path>
+              <path d="m6.34 17.66-1.41 1.41"></path>
+              <path d="m19.07 4.93-1.41 1.41"></path>
+            </svg>
+            <svg
+              id="icon-moon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              style="display:none"
+            >
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-container">
+      <slot />
+    </main>
+
+    <!-- Floating Cinema Reel Picker HUD -->
+    <div class="reel-hud-wrap">
+      <div id="reel-drawer" class="reel-drawer" role="menu" hidden>
+        <div class="reel-drawer-group">
+          <div class="reel-drawer-heading">CURRENT MOOD</div>
+          {
+            currentReels.map((r) => (
+              <button
+                type="button"
+                class="reel-drawer-item"
+                role="menuitem"
+                data-reel-pick={r.id}
+              >
+                <span class="reel-drawer-code">{r.code}</span>
+                <span>{r.label}</span>
+              </button>
+            ))
+          }
+        </div>
+        <div class="reel-drawer-group">
+          <div class="reel-drawer-heading">2024 ARCHIVE</div>
+          {
+            archiveReels.map((r) => (
+              <button
+                type="button"
+                class="reel-drawer-item"
+                role="menuitem"
+                data-reel-pick={r.id}
+              >
+                <span class="reel-drawer-code">{r.code}</span>
+                <span>{r.label}</span>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="reel-hud" role="group" aria-label="Background reel switcher">
+        <span class="reel-hud-dot-wrap" aria-hidden="true">
+          <span id="reel-rec-dot" class="rec-dot"></span>
+        </span>
+        <button
+          type="button"
+          id="reel-prev"
+          class="reel-btn"
+          title="Previous reel"
+          aria-label="Previous reel"
+        >
+          ‹
+        </button>
+        <button
+          type="button"
+          id="reel-current"
+          class="reel-btn reel-current-btn"
+          aria-expanded="false"
+          aria-controls="reel-drawer"
+          title="Pick a reel"
+        >
+          01 · 2049 NEON
+        </button>
+        <button
+          type="button"
+          id="reel-next"
+          class="reel-btn"
+          title="Next reel"
+          aria-label="Next reel"
+        >
+          ›
+        </button>
+        <button
+          type="button"
+          id="reel-shuffle"
+          class="reel-btn"
+          title="Random reel"
+          aria-label="Random reel"
+        >
+          ↻
+        </button>
+        <button
+          type="button"
+          id="reel-off"
+          class="reel-btn"
+          title="Toggle background off"
+        >
+          OFF
+        </button>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>SERIGNE MOURTALLAH M'BACKE FAYE</span>
+        <div class="footer-links">
+          <a href="/feed.xml">RSS</a>
+          <a
+            href="https://www.linkedin.com/in/mourtallah"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            LinkedIn ↗
+          </a>
+          <a href="/mood/archive/">Mood Archive</a>
+          <a href="/projects/">Projects</a>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline define:vars={{ reelsPayload }}>
+      (() => {
+        // Theme toggle (dark-first default)
+        const btn = document.getElementById('theme-toggle');
+        const sun = document.getElementById('icon-sun');
+        const moon = document.getElementById('icon-moon');
+
+        const isLight = () =>
+          document.documentElement.getAttribute('data-theme') === 'light';
+
+        const syncThemeIcon = () => {
+          if (!sun || !moon || !btn) return;
+          const light = isLight();
+          sun.style.display = light ? 'none' : 'block';
+          moon.style.display = light ? 'block' : 'none';
+          btn.setAttribute(
+            'aria-label',
+            `Switch to ${light ? 'dark' : 'light'} mode`,
+          );
+        };
+
+        syncThemeIcon();
+
+        if (btn) {
+          btn.addEventListener('click', () => {
+            const next = isLight() ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', next);
+            localStorage.setItem('theme', next);
+            syncThemeIcon();
+          });
+        }
+
+        // Background cinema reel system (random on fresh visit/reload + manual picker)
+        const reels = reelsPayload;
+        const backdrop = document.getElementById('cinema-backdrop');
+        const video = document.getElementById('cinema-video');
+        const currentBtn = document.getElementById('reel-current');
+        const prevBtn = document.getElementById('reel-prev');
+        const nextBtn = document.getElementById('reel-next');
+        const shuffleBtn = document.getElementById('reel-shuffle');
+        const offBtn = document.getElementById('reel-off');
+        const recDot = document.getElementById('reel-rec-dot');
+        const drawer = document.getElementById('reel-drawer');
+        const drawerItems = document.querySelectorAll('[data-reel-pick]');
+
+        let activeId = null;
+
+        const pickRandomId = (excludeId) => {
+          const pool = reels.filter((r) => r.id !== excludeId);
+          const list = pool.length ? pool : reels;
+          return list[Math.floor(Math.random() * list.length)].id;
+        };
+
+        const closeDrawer = () => {
+          if (!drawer || !currentBtn) return;
+          drawer.hidden = true;
+          currentBtn.setAttribute('aria-expanded', 'false');
+        };
+
+        const applyReel = (id, { persistSession = false } = {}) => {
+          activeId = id;
+          drawerItems.forEach((item) => {
+            item.classList.toggle(
+              'is-active',
+              item.getAttribute('data-reel-pick') === id,
+            );
+          });
+
+          if (id === 'off') {
+            localStorage.setItem('cinema-reel-off', '1');
+            sessionStorage.removeItem('cinema-session-reel');
+            if (backdrop) backdrop.classList.add('is-off');
+            if (video) video.pause();
+            if (offBtn) offBtn.classList.add('is-active');
+            if (currentBtn) currentBtn.textContent = 'REEL OFF';
+            if (recDot) recDot.style.opacity = '0.2';
+            return;
+          }
+
+          const reel = reels.find((r) => r.id === id) || reels[0];
+          activeId = reel.id;
+          localStorage.removeItem('cinema-reel-off');
+          localStorage.setItem('cinema-last-reel', reel.id);
+          if (persistSession) {
+            sessionStorage.setItem('cinema-session-reel', reel.id);
+          }
+
+          if (backdrop) backdrop.classList.remove('is-off');
+          if (offBtn) offBtn.classList.remove('is-active');
+          if (recDot) recDot.style.opacity = '';
+          if (currentBtn) currentBtn.textContent = `${reel.code} · ${reel.label}`;
+
+          if (video) {
+            if (!video.getAttribute('src')?.endsWith(reel.video)) {
+              video.poster = reel.poster;
+              video.src = reel.video;
+              video.load();
+            }
+            video.play().catch(() => {});
+          }
+        };
+
+        // Expose helper so /mood/ and /mood/archive/ buttons can set backdrop directly
+        window.__setCinemaReel = (id) => {
+          applyReel(id, { persistSession: true });
+          closeDrawer();
+        };
+
+        // Decide initial reel on page load:
+        // - Respect explicit OFF or prefers-reduced-motion
+        // - On reload or brand-new visit: pick a fresh random reel (different from last seen)
+        // - When navigating between pages inside the same session: keep current reel steady
+        const prefersReduced = window.matchMedia(
+          '(prefers-reduced-motion: reduce)',
+        ).matches;
+        const navEntry = performance.getEntriesByType('navigation')[0];
+        const isReload = navEntry && navEntry.type === 'reload';
+        const isExplicitlyOff = localStorage.getItem('cinema-reel-off') === '1';
+        const sessionReel = sessionStorage.getItem('cinema-session-reel');
+        const lastReel = localStorage.getItem('cinema-last-reel');
+
+        if (prefersReduced || isExplicitlyOff) {
+          applyReel('off');
+        } else if (!isReload && sessionReel && reels.some((r) => r.id === sessionReel)) {
+          applyReel(sessionReel, { persistSession: true });
+        } else {
+          const randomId = pickRandomId(lastReel);
+          applyReel(randomId, { persistSession: true });
+        }
+
+        // HUD controls
+        const stepReel = (delta) => {
+          const idx = reels.findIndex((r) => r.id === activeId);
+          const nextIdx =
+            idx === -1 ? 0 : (idx + delta + reels.length) % reels.length;
+          applyReel(reels[nextIdx].id, { persistSession: true });
+        };
+
+        if (prevBtn) prevBtn.addEventListener('click', () => stepReel(-1));
+        if (nextBtn) nextBtn.addEventListener('click', () => stepReel(1));
+        if (shuffleBtn) {
+          shuffleBtn.addEventListener('click', () => {
+            applyReel(pickRandomId(activeId), { persistSession: true });
+          });
+        }
+        if (offBtn) {
+          offBtn.addEventListener('click', () => {
+            if (activeId === 'off') {
+              applyReel(pickRandomId(lastReel), { persistSession: true });
+            } else {
+              applyReel('off');
+            }
+            closeDrawer();
+          });
+        }
+
+        if (currentBtn && drawer) {
+          currentBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const willOpen = drawer.hidden;
+            drawer.hidden = !willOpen;
+            currentBtn.setAttribute('aria-expanded', String(willOpen));
+          });
+
+          drawerItems.forEach((item) => {
+            item.addEventListener('click', () => {
+              const id = item.getAttribute('data-reel-pick');
+              if (id) applyReel(id, { persistSession: true });
+              closeDrawer();
+            });
+          });
+
+          document.addEventListener('click', (e) => {
+            if (!drawer.hidden && !drawer.contains(e.target) && e.target !== currentBtn) {
+              closeDrawer();
+            }
+          });
+
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeDrawer();
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

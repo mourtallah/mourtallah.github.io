@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { REELS, ARCHIVE_STILLS_2024 } from '../../data/reels';
+
+const archiveReels = REELS.filter((r) => r.era === 'archive-2024');
+---
+
+<BaseLayout
+  title="Mood Archive (2024)"
+  description="Archived mood board visuals originally collected on mourtallah.bearblog.dev in 2024."
+>
+  <div class="section-block">
+    <div class="mood-header-row">
+      <div class="page-intro" style="margin-bottom:0">
+        <div class="card-meta">
+          <span class="badge badge-accent">Archive · Nov 2024</span>
+          <span class="badge">Bear Blog Era</span>
+        </div>
+        <h1>Mood Archive</h1>
+        <p class="page-lead">
+          The original mood board from 2024. The animated clips still stay in
+          the site's random background reel rotation.
+        </p>
+      </div>
+      <a class="btn" href="/mood/">← CURRENT MOOD</a>
+    </div>
+  </div>
+
+  <div class="mood-masonry">
+    {
+      archiveReels.map((reel) => (
+        <figure class="mood-item">
+          <img src={reel.gif} alt={reel.alt} loading="lazy" />
+          <figcaption class="mood-caption">
+            <span>{reel.code} · {reel.label}</span>
+            <button
+              type="button"
+              class="mood-use-btn"
+              data-set-reel={reel.id}
+            >
+              USE AS BACKDROP
+            </button>
+          </figcaption>
+        </figure>
+      ))
+    }
+    {
+      ARCHIVE_STILLS_2024.map((still, idx) => (
+        <figure class="mood-item">
+          <img src={still.src} alt={still.alt} loading="lazy" />
+          <figcaption class="mood-caption">
+            <span>STILL 0{idx + 1} · 2024 ARCHIVE</span>
+          </figcaption>
+        </figure>
+      ))
+    }
+  </div>
+
+  <script is:inline>
+    (() => {
+      document.querySelectorAll('[data-set-reel]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-set-reel');
+          if (id && typeof window.__setCinemaReel === 'function') {
+            window.__setCinemaReel(id);
+          }
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

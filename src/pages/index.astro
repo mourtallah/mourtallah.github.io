@@ -1,0 +1,158 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatDate } from '../utils/format';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const recentPosts = posts.slice(0, 4);
+const logs = (await getCollection('daily-log')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const books = await getCollection('library');
+---
+
+<BaseLayout>
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">
+        <span class="rec-dot" aria-hidden="true"></span>
+        Shadow Moses Island
+      </div>
+      <h1 class="hero-title">
+        The Mind of <em>Mourtallah</em>
+      </h1>
+      <div class="hero-pronunciation">/ MOO-TUH-LAH /</div>
+      <p class="hero-tagline">
+        vc, data, infra, ml &amp; arts of all kind. Solutions Architect building
+        and writing in public across systems, books, and culture.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="/blog/">READ BLOG →</a>
+        <a
+          class="btn"
+          href="https://www.linkedin.com/in/mourtallah"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          LINKEDIN ↗
+        </a>
+        <a class="btn" href="/projects/">PAPERS</a>
+      </div>
+    </div>
+
+    <div class="hero-avatar">
+      <img src="/images/avatar.png" alt="Mourtallah — Proof that you exist." />
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="section-header">
+      <h2>01 // Recent Writing</h2>
+      <a class="section-link" href="/blog/">ALL POSTS →</a>
+    </div>
+
+    <ul class="post-list">
+      {
+        recentPosts.map((post) => (
+          <li>
+            {post.data.externalUrl ? (
+              <a
+                class="post-row"
+                href={post.data.externalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <div class="post-row-top">
+                  <span class="post-row-title">
+                    {post.data.title}
+                    <span class="external-pill">external ↗</span>
+                  </span>
+                  <time
+                    class="post-row-date"
+                    datetime={post.data.date.toISOString()}
+                  >
+                    {formatDate(post.data.date)}
+                  </time>
+                </div>
+                {post.data.description && (
+                  <p class="post-row-desc">{post.data.description}</p>
+                )}
+              </a>
+            ) : (
+              <a class="post-row" href={`/blog/${post.id}/`}>
+                <div class="post-row-top">
+                  <span class="post-row-title">{post.data.title}</span>
+                  <time
+                    class="post-row-date"
+                    datetime={post.data.date.toISOString()}
+                  >
+                    {formatDate(post.data.date)}
+                  </time>
+                </div>
+                {post.data.description && (
+                  <p class="post-row-desc">{post.data.description}</p>
+                )}
+              </a>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section>
+    <div class="bento-grid">
+      <a class="bento-card" href="/daily-log/">
+        <div>
+          <div class="bento-kicker">02 // Daily Log · {logs.length} {logs.length === 1 ? 'note' : 'notes'}</div>
+          <h3>Study Notes &amp; Systems</h3>
+          <p>
+            Deep dives into data engineering, ETL, CI/CD, and infrastructure—starting
+            with Core Kubernetes.
+          </p>
+        </div>
+        <span class="bento-footer">OPEN LOG →</span>
+      </a>
+
+      <a class="bento-card" href="/projects/">
+        <div>
+          <div class="bento-kicker">03 // Research · PDFs</div>
+          <h3>Projects &amp; Papers</h3>
+          <p>
+            Statistical analysis of 2016 California ballot propositions, Euclidean
+            double-angle proofs, and web experiments.
+          </p>
+        </div>
+        <span class="bento-footer">VIEW PROJECTS →</span>
+      </a>
+
+      <a class="bento-card" href="/library/">
+        <div>
+          <div class="bento-kicker">04 // Library · {books.length} {books.length === 1 ? 'book' : 'books'}</div>
+          <h3>Reading Notes</h3>
+          <p>
+            Chapter-by-chapter highlights and reflections—featuring detailed
+            notes on <em>The Go-Giver</em>.
+          </p>
+        </div>
+        <span class="bento-footer">BROWSE LIBRARY →</span>
+      </a>
+
+      <a class="bento-card" href="/mood/">
+        <div>
+          <div class="bento-kicker">05 // Visuals</div>
+          <h3>Mood Board</h3>
+          <p>A public visual notebook. Catch the vibe.</p>
+          <div class="mood-preview-strip" aria-hidden="true">
+            <img src="/images/mood/current/bladerunner.gif" alt="" loading="lazy" />
+            <img src="/images/mood/current/neotokyo-rain.gif" alt="" loading="lazy" />
+            <img src="/images/mood/current/video-store.gif" alt="" loading="lazy" />
+          </div>
+        </div>
+        <span class="bento-footer">OPEN MOOD BOARD →</span>
+      </a>
+    </div>
+  </section>
+</BaseLayout>
