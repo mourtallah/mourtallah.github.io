@@ -122,7 +122,7 @@ def parse_blocks(body: str) -> list[dict[str, Any]]:
         line = lines[i]
         stripped = line.strip()
 
-        if not stripped:
+        if not stripped or (stripped.startswith("<!--") and stripped.endswith("-->")):
             i += 1
             continue
 
@@ -295,9 +295,9 @@ def md_inline_to_latex(text: str, *, allow_urls: bool = True) -> str:
     # 5. Escape remaining plain text
     escaped = escape_latex_plain(text)
 
-    # Restore tokens
-    for idx, snip in enumerate(tokens):
-        escaped = escaped.replace(f"@@TOK{idx}@@", snip)
+    # Restore tokens in reverse order so nested tokens (e.g. **`code`**) expand cleanly
+    for idx in range(len(tokens) - 1, -1, -1):
+        escaped = escaped.replace(f"@@TOK{idx}@@", tokens[idx])
 
     return escaped
 
@@ -393,7 +393,13 @@ figure.editorial-figure {
 .legend-dot.is-harm { background: #b91c1c !important; border-color: #991b1b !important; }
 .kpi-num.is-gain { color: #3d6b64 !important; }
 .status-pill.is-ok { background: #ecfdf5 !important; color: #15803d !important; border-color: #86efac !important; }
+.status-pill.is-warn { background: #fffbeb !important; color: #b45309 !important; border-color: #fcd34d !important; }
 .status-pill.is-fail { background: #fef2f2 !important; color: #b91c1c !important; border-color: #fca5a5 !important; }
+.stage-grid { gap: 10px !important; }
+.stage-card { padding: 10px 11px !important; }
+.stage-title { font-size: 12px !important; }
+.stage-list { font-size: 10.5px !important; line-height: 1.42 !important; }
+.chart-panel { justify-content: flex-start !important; }
 .editorial-figure figcaption {
   margin-top: 10px !important;
   padding-top: 7px !important;
@@ -787,6 +793,11 @@ html, body {
 .slide-fig-wrap .control-card-title { font-size: 15px !important; }
 .slide-fig-wrap .control-card p { font-size: 15px !important; }
 .slide-fig-wrap .status-pill { font-size: 13px !important; }
+.slide-fig-wrap .stage-grid { gap: 16px !important; }
+.slide-fig-wrap .stage-card { padding: 18px 18px !important; }
+.slide-fig-wrap .stage-month { font-size: 13px !important; }
+.slide-fig-wrap .stage-title { font-size: 19px !important; }
+.slide-fig-wrap .stage-list { font-size: 15.5px !important; line-height: 1.48 !important; }
 .slide-fig-wrap .kpi-num { font-size: 32px !important; }
 .slide-fig-wrap .kpi-desc { font-size: 15px !important; }
 .slide-fig-wrap .waffle-grid { grid-template-columns: repeat(7, 36px) !important; gap: 7px !important; }
@@ -873,17 +884,26 @@ def md_inline_to_html(text: str) -> str:
     return text
 
 
+def extract_cta_overrides(raw: str) -> tuple[str | None, list[str]]:
+    hl_m = re.search(r"<!--\s*cta-headline:\s*(.*?)\s*-->", raw)
+    headline = hl_m.group(1).strip() if hl_m else None
+    bullets = [m.group(1).strip() for m in re.finditer(r"<!--\s*cta-bullet:\s*(.*?)\s*-->", raw)]
+    return headline, bullets
+
+
 def build_linkedin_pdf(
     slug: str,
     meta: dict[str, Any],
     blocks: list[dict[str, Any]],
     editorial_css: str,
     out_pdf: Path,
+    raw_md: str = "",
 ) -> int:
     title = meta.get("title", "Untitled")
     desc = meta.get("description", "")
     date_short = format_date_short(str(meta.get("date", "")))
     tags = meta.get("tags", [])
+    cta_headline_override, cta_bullets_override = extract_cta_overrides(raw_md)
 
     # Collect sections paired with their figures + lead paragraphs
     slides_data: list[dict[str, Any]] = []
@@ -998,7 +1018,9 @@ def build_linkedin_pdf(
                 clean_label = label.replace("`", "")
                 lines = [l for l in code.splitlines() if not l.startswith('"""')][:17]
                 if len(code.splitlines()) > 17:
-                    lines.append("# … full script in blog post & PDF appendix")
+                    is_ts = any(k in code for k in ("export ", "interface ", "const ", "function "))
+                    prefix = "//" if is_ts else "#"
+                    lines.append(f"{prefix} … full snippet in blog post & PDF appendix")
                 snippet = html_lib.escape("\n".join(lines))
                 cards.append(
                     f'<div class="code-card">'
@@ -1013,16 +1035,37 @@ def build_linkedin_pdf(
                 f'</div>'
             )
         else:
+            appendix_sec = next((s for s in sec_order if s.lower().startswith("appendix")), None)
+            if cta_headline_override:
+                cta_headline = cta_headline_override
+            else:
+                all_paras = [p for s in sec_order for p in sec_paras.get(s, [])]
+                last_p = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", all_paras[-1]) if all_paras else title
+                last_p = re.sub(r"[*_`]", "", last_p).strip()
+                sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", last_p) if s.strip()]
+                candidate = sentences[-1] if sentences else title
+                cta_headline = candidate if 20 <= len(candidate) <= 130 else title
+
+            if cta_bullets_override:
+                cta_items = cta_bullets_override
+            else:
+                cta_items = [
+                    "Full essay + interactive figures on the blog",
+                    "Downloadable Tufte-typeset PDF with full references",
+                ]
+                if appendix_sec:
+                    clean_app = re.sub(r"^Appendix:\s*", "", appendix_sec, flags=re.I)
+                    cta_items.append(f"Copy-pasteable code appendix ({clean_app})")
+
+            eyebrow = "FULL PAPER + CODE" if appendix_sec else "FULL PAPER"
+            li_html = "".join(f"<li>{html_lib.escape(b)}</li>" for b in cta_items)
+            h2_size = "52px" if len(cta_headline) > 75 else "60px"
             body_html = (
                 f'<div class="slide-body">'
-                f'<div class="cover-eyebrow">FULL PAPER + CODE</div>'
-                f'<h2 class="cover-title" style="font-size:60px;">Don’t confuse a polished CLI with a security boundary.</h2>'
+                f'<div class="cover-eyebrow">{eyebrow}</div>'
+                f'<h2 class="cover-title" style="font-size:{h2_size};">{html_lib.escape(cta_headline)}</h2>'
                 f'<div class="cta-box">'
-                f'<ul class="cta-list">'
-                f'<li>Full essay + interactive figures on the blog</li>'
-                f'<li>Downloadable Tufte-typeset PDF with full references</li>'
-                f'<li>Copy-pasteable containment harness (Docker + mitmproxy + Unicode scanner)</li>'
-                f'</ul>'
+                f'<ul class="cta-list">{li_html}</ul>'
                 f'<div class="cta-url">https://{SITE_DOMAIN}/blog/{slug}/</div>'
                 f'</div>'
                 f'</div>'
@@ -1092,7 +1135,7 @@ def main() -> int:
             print(f"[OK] Tufte PDF:    {tufte_pdf}")
 
         if not args.skip_linkedin:
-            slides = build_linkedin_pdf(slug, meta, blocks, editorial_css, linkedin_pdf)
+            slides = build_linkedin_pdf(slug, meta, blocks, editorial_css, linkedin_pdf, raw_md=raw)
             print(f"[OK] LinkedIn PDF: {linkedin_pdf} ({slides} slides, 1080x1350)")
 
     return 0
