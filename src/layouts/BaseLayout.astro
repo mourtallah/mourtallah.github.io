@@ -243,6 +243,23 @@ function isActive(href: string): boolean {
       </div>
     </div>
 
+    <dialog id="lookbook-lightbox" class="lookbook-lightbox" aria-label="Image preview">
+      <div class="lookbook-lightbox-inner">
+        <div class="lookbook-lightbox-stage">
+          <img id="lookbook-lightbox-img" src="" alt="" />
+        </div>
+        <div class="lookbook-lightbox-bar">
+          <div>
+            <div id="lookbook-lightbox-title" class="lookbook-lightbox-title"></div>
+            <div id="lookbook-lightbox-sub" class="lookbook-lightbox-sub"></div>
+          </div>
+          <button type="button" id="lookbook-lightbox-close" class="lookbook-lightbox-close">
+            Close (Esc)
+          </button>
+        </div>
+      </div>
+    </dialog>
+
     <footer class="site-footer">
       <div class="footer-inner">
         <span>SERIGNE MOURTALLAH M'BACKE FAYE</span>
@@ -454,6 +471,39 @@ function isActive(href: string): boolean {
 
           document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') closeDrawer();
+          });
+        }
+
+        // Click-to-inspect lightbox for editorial lookbook cards
+        const lb = document.getElementById('lookbook-lightbox');
+        const lbImg = document.getElementById('lookbook-lightbox-img');
+        const lbTitle = document.getElementById('lookbook-lightbox-title');
+        const lbSub = document.getElementById('lookbook-lightbox-sub');
+        const lbClose = document.getElementById('lookbook-lightbox-close');
+
+        if (lb && lbImg) {
+          document.querySelectorAll('.lookbook-card').forEach((card) => {
+            card.addEventListener('click', () => {
+              const img = card.querySelector('img');
+              if (!img) return;
+              lbImg.src = img.getAttribute('src') || '';
+              lbImg.alt = img.getAttribute('alt') || '';
+              if (lbTitle) {
+                lbTitle.textContent =
+                  card.querySelector('.lookbook-name')?.textContent || img.alt || '';
+              }
+              if (lbSub) {
+                const rank = card.querySelector('.lookbook-rank')?.textContent || '';
+                const film = card.querySelector('.lookbook-film')?.textContent || '';
+                lbSub.textContent = [rank, film].filter(Boolean).join(' · ');
+              }
+              lb.showModal();
+            });
+          });
+
+          if (lbClose) lbClose.addEventListener('click', () => lb.close());
+          lb.addEventListener('click', (e) => {
+            if (e.target === lb) lb.close();
           });
         }
       })();
