@@ -843,22 +843,25 @@ img {
   text-decoration: underline;
 }
 
-.book-shelf-card {
-  display: flex;
-  flex-direction: column;
-  gap: 1.2rem;
+.book-shelf-link {
+  display: block;
+  text-decoration: none;
+}
+
+.book-shelf-link:hover {
+  text-decoration: none;
+  transform: translateY(-2px);
+}
+
+.book-shelf-link:hover h2 {
+  color: var(--accent);
 }
 
 .book-card-top {
   display: grid;
   grid-template-columns: 112px 1fr;
   gap: 1.5rem;
-  align-items: start;
-}
-
-.book-cover-link {
-  display: block;
-  text-decoration: none;
+  align-items: center;
 }
 
 .book-card-cover {
@@ -871,8 +874,8 @@ img {
   transition: transform 0.2s ease;
 }
 
-.book-cover-link:hover .book-card-cover {
-  transform: translateY(-2px);
+.book-shelf-link:hover .book-card-cover {
+  transform: scale(1.02);
 }
 
 .chapter-breakdown {

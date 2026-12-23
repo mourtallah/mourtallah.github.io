@@ -27,16 +27,14 @@ const books = (await getCollection('library')).sort(
         const isComplete = totalCount > 0 && publishedCount >= totalCount;
 
         return (
-          <article class="card book-shelf-card">
+          <a class="card book-shelf-link" href={`/library/${book.id}/`}>
             <div class="book-card-top">
               {book.data.cover && (
-                <a class="book-cover-link" href={`/library/${book.id}/`}>
-                  <img
-                    class="book-card-cover"
-                    src={book.data.cover}
-                    alt={`${book.data.title} cover`}
-                  />
-                </a>
+                <img
+                  class="book-card-cover"
+                  src={book.data.cover}
+                  alt={`${book.data.title} cover`}
+                />
               )}
               <div class="book-card-body">
                 <div class="card-meta">
@@ -50,9 +48,7 @@ const books = (await getCollection('library')).sort(
                     </span>
                   )}
                 </div>
-                <h2>
-                  <a href={`/library/${book.id}/`}>{book.data.title}</a>
-                </h2>
+                <h2>{book.data.title}</h2>
                 <p>{book.data.summary}</p>
 
                 {totalCount > 0 && (
@@ -67,40 +63,12 @@ const books = (await getCollection('library')).sort(
                   </div>
                 )}
 
-                <a class="card-action" href={`/library/${book.id}/`}>
-                  {isComplete ? 'READ FULL BOOK NOTES →' : `READ CHAPTER ${publishedCount} NOTES →`}
-                </a>
+                <span class="card-action">
+                  {isComplete ? 'OPEN CHAPTERS & NOTES →' : `OPEN CHAPTER ${publishedCount} & ROADMAP →`}
+                </span>
               </div>
             </div>
-
-            {book.data.chapters.length > 0 && (
-              <details class="chapter-breakdown" open={!isComplete}>
-                <summary>
-                  CHAPTER BREAKDOWN ({publishedCount}/{totalCount} NOTED)
-                </summary>
-                <ol class="chapter-grid">
-                  {book.data.chapters.map((ch) => (
-                    <li>
-                      {ch.published && ch.anchor ? (
-                        <a
-                          class="chapter-link"
-                          href={`/library/${book.id}/#${ch.anchor}`}
-                        >
-                          <span class="chapter-num">{ch.number}</span>
-                          <span class="chapter-title">{ch.title}</span>
-                        </a>
-                      ) : (
-                        <span class="chapter-link chapter-pending" title="Notes not published yet">
-                          <span class="chapter-num">{ch.number}</span>
-                          <span class="chapter-title">{ch.title}</span>
-                        </span>
-                      )}
-                    </li>
-                  ))}
-                </ol>
-              </details>
-            )}
-          </article>
+          </a>
         );
       })
     }
