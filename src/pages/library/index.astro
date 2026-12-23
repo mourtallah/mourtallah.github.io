@@ -13,73 +13,96 @@ const books = (await getCollection('library')).sort(
       <h1>Library</h1>
       <p class="page-lead">
         Chapter-by-chapter notes, takeaways, and technical breakdowns on books
-        I've read or am currently reading.
+        I've read or am working through.
       </p>
     </div>
   </div>
 
   <div class="card-stack">
     {
-      books.map((book) => (
-        <article class="card book-shelf-card">
-          <div class="book-card-top">
-            {book.data.cover && (
-              <a class="book-cover-link" href={`/library/${book.id}/`}>
-                <img
-                  class="book-card-cover"
-                  src={book.data.cover}
-                  alt={`${book.data.title} cover`}
-                />
-              </a>
-            )}
-            <div class="book-card-body">
-              <div class="card-meta">
-                <span class="badge badge-accent">
-                  {book.data.status === 'reading' ? 'Reading' : 'Book Notes'}
-                </span>
-                <span class="badge">by {book.data.author}</span>
-                {book.data.chapters.length > 0 && (
-                  <span class="badge">
-                    {book.data.chapters.length}{' '}
-                    {book.data.chapters.length === 1 ? 'chapter' : 'chapters'}
-                  </span>
-                )}
-              </div>
-              <h2>
-                <a href={`/library/${book.id}/`}>{book.data.title}</a>
-              </h2>
-              <p>{book.data.summary}</p>
-              <a class="card-action" href={`/library/${book.id}/`}>
-                OPEN ALL NOTES →
-              </a>
-            </div>
-          </div>
+      books.map((book) => {
+        const publishedCount = book.data.chapters.filter((c) => c.published).length;
+        const totalCount = book.data.totalChapters ?? book.data.chapters.length;
+        const pct = totalCount > 0 ? Math.round((publishedCount / totalCount) * 100) : 0;
+        const isComplete = totalCount > 0 && publishedCount >= totalCount;
 
-          {book.data.chapters.length > 0 && (
-            <details
-              class="chapter-breakdown"
-              open={book.data.chapters.length <= 4}
-            >
-              <summary>
-                CHAPTER BREAKDOWN ({book.data.chapters.length})
-              </summary>
-              <ol class="chapter-grid">
-                {book.data.chapters.map((ch) => (
-                  <li>
-                    <a
-                      class="chapter-link"
-                      href={`/library/${book.id}/#${ch.anchor}`}
-                    >
-                      <span class="chapter-num">{ch.number}</span>
-                      <span class="chapter-title">{ch.title}</span>
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </details>
-          )}
-        </article>
-      ))
+        return (
+          <article class="card book-shelf-card">
+            <div class="book-card-top">
+              {book.data.cover && (
+                <a class="book-cover-link" href={`/library/${book.id}/`}>
+                  <img
+                    class="book-card-cover"
+                    src={book.data.cover}
+                    alt={`${book.data.title} cover`}
+                  />
+                </a>
+              )}
+              <div class="book-card-body">
+                <div class="card-meta">
+                  <span class={isComplete ? 'badge badge-complete' : 'badge badge-accent'}>
+                    {isComplete ? 'Complete' : 'In Progress'}
+                  </span>
+                  <span class="badge">by {book.data.author}</span>
+                  {totalCount > 0 && (
+                    <span class="badge">
+                      {publishedCount} / {totalCount} chapters
+                    </span>
+                  )}
+                </div>
+                <h2>
+                  <a href={`/library/${book.id}/`}>{book.data.title}</a>
+                </h2>
+                <p>{book.data.summary}</p>
+
+                {totalCount > 0 && (
+                  <div class="progress-wrap" aria-label={`Notes progress: ${publishedCount} of ${totalCount} chapters`}>
+                    <div class="progress-track">
+                      <div
+                        class={isComplete ? 'progress-fill is-complete' : 'progress-fill'}
+                        style={`width: ${pct}%`}
+                      />
+                    </div>
+                    <span class="progress-label">{pct}% noted</span>
+                  </div>
+                )}
+
+                <a class="card-action" href={`/library/${book.id}/`}>
+                  {isComplete ? 'READ FULL BOOK NOTES →' : `READ CHAPTER ${publishedCount} NOTES →`}
+                </a>
+              </div>
+            </div>
+
+            {book.data.chapters.length > 0 && (
+              <details class="chapter-breakdown" open={!isComplete}>
+                <summary>
+                  CHAPTER BREAKDOWN ({publishedCount}/{totalCount} NOTED)
+                </summary>
+                <ol class="chapter-grid">
+                  {book.data.chapters.map((ch) => (
+                    <li>
+                      {ch.published && ch.anchor ? (
+                        <a
+                          class="chapter-link"
+                          href={`/library/${book.id}/#${ch.anchor}`}
+                        >
+                          <span class="chapter-num">{ch.number}</span>
+                          <span class="chapter-title">{ch.title}</span>
+                        </a>
+                      ) : (
+                        <span class="chapter-link chapter-pending" title="Notes not published yet">
+                          <span class="chapter-num">{ch.number}</span>
+                          <span class="chapter-title">{ch.title}</span>
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            )}
+          </article>
+        );
+      })
     }
   </div>
 </BaseLayout>

@@ -5,10 +5,54 @@ summary: "Deep-dive engineering notes covering containers, continuous reconcilia
 cover: "/images/library/core-kubernetes-cover.jpg"
 date: 2024-11-15
 status: "reading"
+totalChapters: 15
 chapters:
   - number: "01"
-    title: "Why Kubernetes, Key Terms & Core Foundations (Part 1)"
+    title: "Why Kubernetes exists"
     anchor: "chapter-1"
+    published: true
+  - number: "02"
+    title: "Why the Pod?"
+    published: false
+  - number: "03"
+    title: "Let's build a Pod"
+    published: false
+  - number: "04"
+    title: "Using cgroups for processes in our Pods"
+    published: false
+  - number: "05"
+    title: "CNIs and providing the Pod with a network"
+    published: false
+  - number: "06"
+    title: "Troubleshooting large-scale network errors"
+    published: false
+  - number: "07"
+    title: "Pod storage and the CSI"
+    published: false
+  - number: "08"
+    title: "Storage implementation and modeling"
+    published: false
+  - number: "09"
+    title: "Running Pods: How the kubelet works"
+    published: false
+  - number: "10"
+    title: "DNS in Kubernetes"
+    published: false
+  - number: "11"
+    title: "The core of the control plane"
+    published: false
+  - number: "12"
+    title: "etcd and the control plane"
+    published: false
+  - number: "13"
+    title: "Container and Pod security"
+    published: false
+  - number: "14"
+    title: "Nodes and Kubernetes security"
+    published: false
+  - number: "15"
+    title: "Installing applications"
+    published: false
 ---
 
 <figure class="book-cover">

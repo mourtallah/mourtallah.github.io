@@ -5,6 +5,7 @@ summary: "A narrative story about the power of giving and providing value, as op
 cover: "/images/library/the-go-giver-cover.jpg"
 date: 2024-11-12
 status: "completed"
+totalChapters: 14
 chapters:
   - number: "01"
     title: "The Go-Getter"

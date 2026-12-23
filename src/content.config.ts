@@ -24,12 +24,14 @@ const library = defineCollection({
     cover: z.string().optional(),
     date: z.coerce.date().optional(),
     status: z.enum(['reading', 'completed']).default('completed'),
+    totalChapters: z.number().optional(),
     chapters: z
       .array(
         z.object({
           number: z.string(),
           title: z.string(),
-          anchor: z.string(),
+          anchor: z.string().optional(),
+          published: z.boolean().default(true),
         }),
       )
       .default([]),

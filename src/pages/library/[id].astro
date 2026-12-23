@@ -12,6 +12,10 @@ export async function getStaticPaths() {
 
 const { book } = Astro.props;
 const { Content } = await render(book);
+const publishedCount = book.data.chapters.filter((c) => c.published).length;
+const totalCount = book.data.totalChapters ?? book.data.chapters.length;
+const pct = totalCount > 0 ? Math.round((publishedCount / totalCount) * 100) : 0;
+const isComplete = totalCount > 0 && publishedCount >= totalCount;
 ---
 
 <BaseLayout title={book.data.title} description={book.data.summary}>
@@ -19,26 +23,39 @@ const { Content } = await render(book);
     <header class="article-header">
       <h1>{book.data.title}</h1>
       <div class="article-meta">
-        <span class="badge badge-accent">
-          {book.data.status === 'reading' ? 'Reading' : 'Book Notes'}
+        <span class={isComplete ? 'badge badge-complete' : 'badge badge-accent'}>
+          {isComplete ? 'Complete' : 'In Progress'}
         </span>
         <span>by {book.data.author}</span>
         {
-          book.data.chapters.length > 0 && (
+          totalCount > 0 && (
             <span class="badge">
-              {book.data.chapters.length}{' '}
-              {book.data.chapters.length === 1 ? 'chapter' : 'chapters'}
+              {publishedCount} / {totalCount} chapters noted
             </span>
           )
         }
       </div>
+
+      {
+        totalCount > 0 && (
+          <div class="progress-wrap" style="margin-top: 1rem; margin-bottom: 0;">
+            <div class="progress-track">
+              <div
+                class={isComplete ? 'progress-fill is-complete' : 'progress-fill'}
+                style={`width: ${pct}%`}
+              />
+            </div>
+            <span class="progress-label">{pct}% noted</span>
+          </div>
+        )
+      }
     </header>
 
     {
       book.data.chapters.length > 0 && (
         <nav class="chapter-toc" aria-label="Chapter breakdown">
           <div class="chapter-toc-header">
-            <span>CHAPTER BREAKDOWN</span>
+            <span>CHAPTER BREAKDOWN ({publishedCount}/{totalCount})</span>
             <div class="details-toolbar" id="details-toolbar" style="margin:0" hidden>
               <button type="button" class="details-btn" id="expand-all">
                 EXPAND ALL
@@ -51,10 +68,17 @@ const { Content } = await render(book);
           <ol class="chapter-grid">
             {book.data.chapters.map((ch) => (
               <li>
-                <a class="chapter-link" href={`#${ch.anchor}`} data-chapter-jump={ch.anchor}>
-                  <span class="chapter-num">{ch.number}</span>
-                  <span class="chapter-title">{ch.title}</span>
-                </a>
+                {ch.published && ch.anchor ? (
+                  <a class="chapter-link" href={`#${ch.anchor}`} data-chapter-jump={ch.anchor}>
+                    <span class="chapter-num">{ch.number}</span>
+                    <span class="chapter-title">{ch.title}</span>
+                  </a>
+                ) : (
+                  <span class="chapter-link chapter-pending" title="Notes not published yet">
+                    <span class="chapter-num">{ch.number}</span>
+                    <span class="chapter-title">{ch.title}</span>
+                  </span>
+                )}
               </li>
             ))}
           </ol>
@@ -88,7 +112,6 @@ const { Content } = await render(book);
         });
       }
 
-      // Open target chapter accordion when arriving via #chapter-N or clicking TOC
       const openChapterById = (id) => {
         if (!id) return;
         const target = document.getElementById(id);
