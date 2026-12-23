@@ -23,6 +23,16 @@ const library = defineCollection({
     summary: z.string(),
     cover: z.string().optional(),
     date: z.coerce.date().optional(),
+    status: z.enum(['reading', 'completed']).default('completed'),
+    chapters: z
+      .array(
+        z.object({
+          number: z.string(),
+          title: z.string(),
+          anchor: z.string(),
+        }),
+      )
+      .default([]),
   }),
 });
 

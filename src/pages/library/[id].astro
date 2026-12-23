@@ -19,15 +19,48 @@ const { Content } = await render(book);
     <header class="article-header">
       <h1>{book.data.title}</h1>
       <div class="article-meta">
-        <span class="badge badge-accent">Book Notes</span>
+        <span class="badge badge-accent">
+          {book.data.status === 'reading' ? 'Reading' : 'Book Notes'}
+        </span>
         <span>by {book.data.author}</span>
+        {
+          book.data.chapters.length > 0 && (
+            <span class="badge">
+              {book.data.chapters.length}{' '}
+              {book.data.chapters.length === 1 ? 'chapter' : 'chapters'}
+            </span>
+          )
+        }
       </div>
     </header>
 
-    <div class="details-toolbar" id="details-toolbar" hidden>
-      <button type="button" class="details-btn" id="expand-all">EXPAND ALL</button>
-      <button type="button" class="details-btn" id="collapse-all">COLLAPSE ALL</button>
-    </div>
+    {
+      book.data.chapters.length > 0 && (
+        <nav class="chapter-toc" aria-label="Chapter breakdown">
+          <div class="chapter-toc-header">
+            <span>CHAPTER BREAKDOWN</span>
+            <div class="details-toolbar" id="details-toolbar" style="margin:0" hidden>
+              <button type="button" class="details-btn" id="expand-all">
+                EXPAND ALL
+              </button>
+              <button type="button" class="details-btn" id="collapse-all">
+                COLLAPSE ALL
+              </button>
+            </div>
+          </div>
+          <ol class="chapter-grid">
+            {book.data.chapters.map((ch) => (
+              <li>
+                <a class="chapter-link" href={`#${ch.anchor}`} data-chapter-jump={ch.anchor}>
+                  <span class="chapter-num">{ch.number}</span>
+                  <span class="chapter-title">{ch.title}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
 
     <div class="prose" id="book-notes">
       <Content />
@@ -42,17 +75,46 @@ const { Content } = await render(book);
       const toolbar = document.getElementById('details-toolbar');
       const expand = document.getElementById('expand-all');
       const collapse = document.getElementById('collapse-all');
-      if (!container || !toolbar || !expand || !collapse) return;
+      if (!container) return;
 
       const panels = container.querySelectorAll('details');
-      if (panels.length === 0) return;
-      toolbar.hidden = false;
+      if (panels.length > 0 && toolbar && expand && collapse) {
+        toolbar.hidden = false;
+        expand.addEventListener('click', () => {
+          panels.forEach((d) => (d.open = true));
+        });
+        collapse.addEventListener('click', () => {
+          panels.forEach((d) => (d.open = false));
+        });
+      }
 
-      expand.addEventListener('click', () => {
-        panels.forEach((d) => (d.open = true));
+      // Open target chapter accordion when arriving via #chapter-N or clicking TOC
+      const openChapterById = (id) => {
+        if (!id) return;
+        const target = document.getElementById(id);
+        if (target && target.tagName === 'DETAILS') {
+          target.open = true;
+          setTimeout(() => {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 40);
+        }
+      };
+
+      if (window.location.hash) {
+        openChapterById(window.location.hash.slice(1));
+      }
+
+      window.addEventListener('hashchange', () => {
+        if (window.location.hash) {
+          openChapterById(window.location.hash.slice(1));
+        }
       });
-      collapse.addEventListener('click', () => {
-        panels.forEach((d) => (d.open = false));
+
+      document.querySelectorAll('[data-chapter-jump]').forEach((link) => {
+        link.addEventListener('click', () => {
+          const id = link.getAttribute('data-chapter-jump');
+          if (id) openChapterById(id);
+        });
       });
     })();
   </script>

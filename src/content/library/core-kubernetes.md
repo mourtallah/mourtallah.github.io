@@ -1,19 +1,32 @@
 ---
 title: "Core Kubernetes"
 author: "Jay Vyas and Chris Love"
-summary: "Chapter 1 notes covering containers, continuous reconciliation, pods, infrastructure drift, and declarative YAML configurations."
+summary: "Deep-dive engineering notes covering containers, continuous reconciliation, pods, infrastructure drift, and declarative YAML configurations."
+cover: "/images/library/core-kubernetes-cover.jpg"
 date: 2024-11-15
+status: "reading"
+chapters:
+  - number: "01"
+    title: "Why Kubernetes, Key Terms & Core Foundations (Part 1)"
+    anchor: "chapter-1"
 ---
 
-*Chapter 1, Part 1 study notes from **Core Kubernetes** by Jay Vyas and Chris Love.*
+<figure class="book-cover">
+  <img src="/images/library/core-kubernetes-cover.jpg" alt="Core Kubernetes book cover" />
+</figure>
+
+## Chapter Notes
+
+<details id="chapter-1" open>
+<summary>Chapter 1: Why Kubernetes, Key Terms &amp; Core Foundations (Part 1)</summary>
 
 Kubernetes (K8s) is an open-source platform designed to automate the deployment, scaling, and management of containerized applications. It provides an API to manage cloud resources such as storage, networking, and security for containers and so much more.
 
-## Why Use Kubernetes?
+### Why Use Kubernetes?
 
 In modern DevOps practices, *automation* of cloud infrastructure is crucial. Kubernetes facilitates seamless and reproducible management of these environments, enhancing efficiency and reliability and most of all, ease.
 
-## Key Terms in Kubernetes
+### Key Terms in Kubernetes
 
 - **Cluster API**: A toolset for managing the Kubernetes clusters and their configurations.
 - **Continuous Reconciliation**: The process by which Kubernetes continuously ensures that the actual state of the system matches the desired state defined by the user, usually in a YAML file, or collection of YAML files.
@@ -29,7 +42,7 @@ In modern DevOps practices, *automation* of cloud infrastructure is crucial. Kub
 - **OCI**: Open Container Initiative, which defines standards for container formats and runtimes.
 - **Pod**: The smallest deployable unit in Kubernetes, representing a single instance of a running process in a cluster.
 
-## Addressing Infrastructure Drift with Kubernetes
+### Addressing Infrastructure Drift with Kubernetes
 
 Over time, the configuration of applications and their associated resources can drift from the original design due to updates, migrations, and undocumented changes. Kubernetes centralizes the management of application states, mitigating issues such as:
 
@@ -42,15 +55,15 @@ Over time, the configuration of applications and their associated resources can 
 
 By maintaining a desired state configuration, Kubernetes ensures consistency and eliminates configuration drift: the definition of the environment is declared in a file, and Kubernetes handles updating the state of the environment to match that definition.
 
-## Evolution from Previous Technologies
+### Evolution from Previous Technologies
 
 Prior to Kubernetes, tools like Puppet, Chef, Mesos, Ansible, and SaltStack were used to manage complex application states. Kubernetes integrates the best features of these technologies into a unified framework, streamlining container orchestration and management.
 
-## The Role of Containerization and the "It WoRkS oN mY MaChInE" Problem
+### The Role of Containerization and the "It WoRkS oN mY MaChInE" Problem
 
 Containers package applications with their dependencies, ensuring consistency across different environments. This approach resolves issues related to dependency management and environment discrepancies. By combining containers with Kubernetes, we can achieve scalable, immutable, and portable application deployments that are easy to set up, and resilient to all kinds of effects that would be a pain to fix and maintain otherwise.
 
-## Core Foundations of Kubernetes
+### Core Foundations of Kubernetes
 
 Kubernetes operates on declarative configurations defined in YAML or JSON files, encompassing many different resources and components, including:
 
@@ -62,7 +75,7 @@ Kubernetes operates on declarative configurations defined in YAML or JSON files,
 
 These configurations represent objects within the Kubernetes API, allowing the system to monitor and reconcile the actual state with the desired state, often automatically addressing discrepancies without manual intervention.
 
-## Sample Application Deployment
+### Sample Application Deployment
 
 The following code snippet is a Dockerfile that builds an image capable of running MySQL.
 
@@ -108,3 +121,5 @@ Some things have to be in place first though:
 
 - It requires that the specified OCI images are present and accessible from the node in the cluster.
 - Nodes must be running, and able to respond to the required updates in their Node object via `kubelet`, which communicates with the API server.
+
+</details>

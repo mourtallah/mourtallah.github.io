@@ -843,28 +843,113 @@ img {
   text-decoration: underline;
 }
 
-.book-card {
+.book-shelf-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.book-card-top {
   display: grid;
   grid-template-columns: 112px 1fr;
   gap: 1.5rem;
-  align-items: center;
-  text-decoration: none;
+  align-items: start;
 }
 
-.book-card-plain {
+.book-cover-link {
   display: block;
-}
-
-.book-card:hover {
   text-decoration: none;
-  transform: translateY(-2px);
 }
 
 .book-card-cover {
   width: 112px;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
   border-radius: 8px;
   border: 1px solid var(--border-strong);
   box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease;
+}
+
+.book-cover-link:hover .book-card-cover {
+  transform: translateY(-2px);
+}
+
+.chapter-breakdown {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  background: var(--bg-subtle);
+}
+
+.chapter-breakdown > summary {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.chapter-toc {
+  margin: 0 0 1.75rem;
+  padding: 1rem 1.15rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+
+.chapter-toc-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.chapter-grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.chapter-link {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: 7px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  text-decoration: none;
+  font-size: 0.84rem;
+  line-height: 1.35;
+  color: var(--text);
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.chapter-link:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--heading);
+  text-decoration: none;
+}
+
+.chapter-num {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.chapter-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ==========================================
@@ -1451,7 +1536,11 @@ details[open] > summary {
     gap: 0.2rem;
   }
 
-  .book-card {
+  .book-card-top {
+    grid-template-columns: 1fr;
+  }
+
+  .chapter-grid {
     grid-template-columns: 1fr;
   }
 

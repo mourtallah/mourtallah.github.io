@@ -7,13 +7,13 @@ const books = (await getCollection('library')).sort(
 );
 ---
 
-<BaseLayout title="Library" description="Notes on books I've read or am currently reading.">
+<BaseLayout title="Library" description="Chapter-by-chapter notes on books I've read or am currently reading.">
   <div class="section-block">
     <div class="page-intro" style="margin-bottom:0">
       <h1>Library</h1>
       <p class="page-lead">
-        Notes, takeaways, and chapter breakdowns on books I've read or am
-        currently reading.
+        Chapter-by-chapter notes, takeaways, and technical breakdowns on books
+        I've read or am currently reading.
       </p>
     </div>
   </div>
@@ -21,27 +21,64 @@ const books = (await getCollection('library')).sort(
   <div class="card-stack">
     {
       books.map((book) => (
-        <a
-          class={book.data.cover ? 'card book-card' : 'card book-card book-card-plain'}
-          href={`/library/${book.id}/`}
-        >
-          {book.data.cover && (
-            <img
-              class="book-card-cover"
-              src={book.data.cover}
-              alt={`${book.data.title} cover`}
-            />
-          )}
-          <div>
-            <div class="card-meta">
-              <span class="badge badge-accent">Book Notes</span>
-              <span class="badge">by {book.data.author}</span>
+        <article class="card book-shelf-card">
+          <div class="book-card-top">
+            {book.data.cover && (
+              <a class="book-cover-link" href={`/library/${book.id}/`}>
+                <img
+                  class="book-card-cover"
+                  src={book.data.cover}
+                  alt={`${book.data.title} cover`}
+                />
+              </a>
+            )}
+            <div class="book-card-body">
+              <div class="card-meta">
+                <span class="badge badge-accent">
+                  {book.data.status === 'reading' ? 'Reading' : 'Book Notes'}
+                </span>
+                <span class="badge">by {book.data.author}</span>
+                {book.data.chapters.length > 0 && (
+                  <span class="badge">
+                    {book.data.chapters.length}{' '}
+                    {book.data.chapters.length === 1 ? 'chapter' : 'chapters'}
+                  </span>
+                )}
+              </div>
+              <h2>
+                <a href={`/library/${book.id}/`}>{book.data.title}</a>
+              </h2>
+              <p>{book.data.summary}</p>
+              <a class="card-action" href={`/library/${book.id}/`}>
+                OPEN ALL NOTES →
+              </a>
             </div>
-            <h2>{book.data.title}</h2>
-            <p>{book.data.summary}</p>
-            <span class="card-action">READ NOTES →</span>
           </div>
-        </a>
+
+          {book.data.chapters.length > 0 && (
+            <details
+              class="chapter-breakdown"
+              open={book.data.chapters.length <= 4}
+            >
+              <summary>
+                CHAPTER BREAKDOWN ({book.data.chapters.length})
+              </summary>
+              <ol class="chapter-grid">
+                {book.data.chapters.map((ch) => (
+                  <li>
+                    <a
+                      class="chapter-link"
+                      href={`/library/${book.id}/#${ch.anchor}`}
+                    >
+                      <span class="chapter-num">{ch.number}</span>
+                      <span class="chapter-title">{ch.title}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </details>
+          )}
+        </article>
       ))
     }
   </div>

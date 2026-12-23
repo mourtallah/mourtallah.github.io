@@ -4,6 +4,50 @@ author: "Bob Burg and John David Mann"
 summary: "A narrative story about the power of giving and providing value, as opposed to seeking to receive."
 cover: "/images/library/the-go-giver-cover.jpg"
 date: 2024-11-12
+status: "completed"
+chapters:
+  - number: "01"
+    title: "The Go-Getter"
+    anchor: "chapter-1"
+  - number: "02"
+    title: "The Secret"
+    anchor: "chapter-2"
+  - number: "03"
+    title: "The Law of Value and The Gracious Chef"
+    anchor: "chapter-3"
+  - number: "04"
+    title: "The Condition"
+    anchor: "chapter-4"
+  - number: "05"
+    title: "The Law of Compensation and The Visionary Teacher"
+    anchor: "chapter-5"
+  - number: "06"
+    title: "Serving Coffee"
+    anchor: "chapter-6"
+  - number: "07"
+    title: "Rachel"
+    anchor: "chapter-7"
+  - number: "08"
+    title: "The Law of Influence and The Magnetic Financier"
+    anchor: "chapter-8"
+  - number: "09"
+    title: "Susan"
+    anchor: "chapter-9"
+  - number: "10"
+    title: "The Law of Authenticity and The Folksy Real Estate Agent"
+    anchor: "chapter-10"
+  - number: "11"
+    title: "Gus, the Connector"
+    anchor: "chapter-11"
+  - number: "12"
+    title: "The Law of Receptivity and The Unassuming Guru"
+    anchor: "chapter-12"
+  - number: "13"
+    title: "Full Circle"
+    anchor: "chapter-13"
+  - number: "14"
+    title: "The Go-Giver"
+    anchor: "chapter-14"
 ---
 
 <figure class="book-cover">
@@ -46,7 +90,7 @@ date: 2024-11-12
 
 ## Chapter Notes
 
-<details>
+<details id="chapter-1">
 <summary>1: The Go-Getter</summary>
 
 - Authors establish up front that Joe works hard, is ambitious, or at least thinks of himself that way.
@@ -64,7 +108,7 @@ date: 2024-11-12
 
 </details>
 
-<details>
+<details id="chapter-2">
 <summary>2: The Secret</summary>
 
 - Joe associates clout with material possessions.
@@ -97,7 +141,7 @@ date: 2024-11-12
 
 </details>
 
-<details>
+<details id="chapter-3">
 <summary>3: The Law of Value and The Gracious Chef</summary>
 
 - The something: 'the man radiates success'
@@ -127,7 +171,7 @@ date: 2024-11-12
 
 </details>
 
-<details>
+<details id="chapter-4">
 <summary>4: The Condition</summary>
 
 - Things get worse for Joe, his old ways catching up with him.
@@ -135,7 +179,7 @@ date: 2024-11-12
 
 </details>
 
-<details>
+<details id="chapter-5">
 <summary>5: The Law of Compensation and The Visionary Teacher</summary>
 
 - "The Kindergarten Time Capsule"
@@ -161,7 +205,7 @@ date: 2024-11-12
 
 </details>
 
-<details>
+<details id="chapter-6">
 <summary>6: Serving Coffee</summary>
 
 - The car ride
@@ -174,7 +218,7 @@ date: 2024-11-12
 
 </details>
 
-<details>
+<details id="chapter-7">
 <summary>7: Rachel</summary>
 
 - The Old Man
@@ -191,7 +235,7 @@ date: 2024-11-12
 
 </details>
 
-<details>
+<details id="chapter-8">
 <summary>8: The Law of Influence and The Magnetic Financier</summary>
 
 - Sam Rosen
@@ -222,7 +266,7 @@ date: 2024-11-12
 
 </details>
 
-<details>
+<details id="chapter-9">
 <summary>9: Susan</summary>
 
 - Filler chapter basically.
@@ -231,7 +275,7 @@ date: 2024-11-12
 
 </details>
 
-<details>
+<details id="chapter-10">
 <summary>10: The Law of Authenticity and The Folksy Real Estate Agent</summary>
 
 - A genuine business principle will apply everywhere in life.
@@ -255,7 +299,7 @@ date: 2024-11-12
 
 </details>
 
-<details>
+<details id="chapter-11">
 <summary>11: Gus, the Connector</summary>
 
 - Weird thing they did by breaking apart the laws + person rhythm.
@@ -269,7 +313,7 @@ date: 2024-11-12
 
 </details>
 
-<details>
+<details id="chapter-12">
 <summary>12: The Law of Receptivity and The Unassuming Guru</summary>
 
 - Rachel explains that she has suppliers all over, great traction with VIP entrepreneurs, etc.—a powerful network. But most of the latter do not know her at all. It is, in fact, her product that she is networking. The person and the product have two different networks.
@@ -282,7 +326,7 @@ date: 2024-11-12
 
 </details>
 
-<details>
+<details id="chapter-13">
 <summary>13: Full Circle</summary>
 
 - No Big Kahuna for Joe, but he did succeed in achieving a certain level of personal transformation in the process.
@@ -291,7 +335,7 @@ date: 2024-11-12
 
 </details>
 
-<details>
+<details id="chapter-14">
 <summary>14: The Go-Giver</summary>
 
 - 'Stratospheric'
