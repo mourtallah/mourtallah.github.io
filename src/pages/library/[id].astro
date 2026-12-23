@@ -24,7 +24,7 @@ const { Content } = await render(book);
       </div>
     </header>
 
-    <div class="details-toolbar">
+    <div class="details-toolbar" id="details-toolbar" hidden>
       <button type="button" class="details-btn" id="expand-all">EXPAND ALL</button>
       <button type="button" class="details-btn" id="collapse-all">COLLAPSE ALL</button>
     </div>
@@ -39,15 +39,20 @@ const { Content } = await render(book);
   <script is:inline>
     (() => {
       const container = document.getElementById('book-notes');
+      const toolbar = document.getElementById('details-toolbar');
       const expand = document.getElementById('expand-all');
       const collapse = document.getElementById('collapse-all');
-      if (!container || !expand || !collapse) return;
+      if (!container || !toolbar || !expand || !collapse) return;
+
+      const panels = container.querySelectorAll('details');
+      if (panels.length === 0) return;
+      toolbar.hidden = false;
 
       expand.addEventListener('click', () => {
-        container.querySelectorAll('details').forEach((d) => (d.open = true));
+        panels.forEach((d) => (d.open = true));
       });
       collapse.addEventListener('click', () => {
-        container.querySelectorAll('details').forEach((d) => (d.open = false));
+        panels.forEach((d) => (d.open = false));
       });
     })();
   </script>

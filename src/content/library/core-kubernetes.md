@@ -1,11 +1,11 @@
 ---
-title: "Core Kubernetes — Chapter 1, Part 1"
+title: "Core Kubernetes"
+author: "Jay Vyas and Chris Love"
+summary: "Chapter 1 notes covering containers, continuous reconciliation, pods, infrastructure drift, and declarative YAML configurations."
 date: 2024-11-15
-description: "Study notes from Core Kubernetes by Jay Vyas and Chris Love covering containers, reconciliation, pods, and declarative configs."
-tags: ["kubernetes", "infra", "devops"]
 ---
 
-*Notes from **Core Kubernetes** by Jay Vyas and Chris Love.*
+*Chapter 1, Part 1 study notes from **Core Kubernetes** by Jay Vyas and Chris Love.*
 
 Kubernetes (K8s) is an open-source platform designed to automate the deployment, scaling, and management of containerized applications. It provides an API to manage cloud resources such as storage, networking, and security for containers and so much more.
 

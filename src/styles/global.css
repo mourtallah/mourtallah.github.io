@@ -851,6 +851,10 @@ img {
   text-decoration: none;
 }
 
+.book-card-plain {
+  display: block;
+}
+
 .book-card:hover {
   text-decoration: none;
   transform: translateY(-2px);

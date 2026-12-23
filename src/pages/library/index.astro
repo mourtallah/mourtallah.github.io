@@ -21,7 +21,10 @@ const books = (await getCollection('library')).sort(
   <div class="card-stack">
     {
       books.map((book) => (
-        <a class="card book-card" href={`/library/${book.id}/`}>
+        <a
+          class={book.data.cover ? 'card book-card' : 'card book-card book-card-plain'}
+          href={`/library/${book.id}/`}
+        >
           {book.data.cover && (
             <img
               class="book-card-cover"

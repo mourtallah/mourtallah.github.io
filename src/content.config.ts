@@ -15,16 +15,6 @@ const blog = defineCollection({
   }),
 });
 
-const dailyLog = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/daily-log' }),
-  schema: z.object({
-    title: z.string(),
-    date: z.coerce.date(),
-    description: z.string().optional(),
-    tags: z.array(z.string()).default([]),
-  }),
-});
-
 const library = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/library' }),
   schema: z.object({
@@ -38,6 +28,5 @@ const library = defineCollection({
 
 export const collections = {
   blog,
-  'daily-log': dailyLog,
   library,
 };

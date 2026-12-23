@@ -7,9 +7,6 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
 const recentPosts = posts.slice(0, 4);
-const logs = (await getCollection('daily-log')).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
-);
 const books = await getCollection('library');
 ---
 
@@ -121,16 +118,17 @@ const books = await getCollection('library');
 
   <section>
     <div class="bento-grid">
-      <a class="bento-card" href="/daily-log/">
+      <a class="bento-card" href="/about/">
         <div>
-          <div class="bento-kicker">02 // Daily Log · {logs.length} {logs.length === 1 ? 'note' : 'notes'}</div>
-          <h3>Study Notes &amp; Systems</h3>
+          <div class="bento-kicker">02 // About</div>
+          <h3>Background &amp; Focus</h3>
           <p>
-            Deep dives into data engineering, ETL, CI/CD, and infrastructure—starting
-            with Core Kubernetes.
+            Data Platform Engineering Manager at Colgate-Palmolive, Columbia
+            Venture Community board member, focused on production AI agent
+            state &amp; reliability.
           </p>
         </div>
-        <span class="bento-footer">OPEN LOG →</span>
+        <span class="bento-footer">ABOUT ME →</span>
       </a>
 
       <a class="bento-card" href="/projects/">
@@ -148,10 +146,10 @@ const books = await getCollection('library');
       <a class="bento-card" href="/library/">
         <div>
           <div class="bento-kicker">04 // Library · {books.length} {books.length === 1 ? 'book' : 'books'}</div>
-          <h3>Reading Notes</h3>
+          <h3>Book &amp; Study Notes</h3>
           <p>
-            Chapter-by-chapter highlights and reflections—featuring detailed
-            notes on <em>The Go-Giver</em>.
+            Chapter-by-chapter takeaways on <em>Core Kubernetes</em> and{' '}
+            <em>The Go-Giver</em>.
           </p>
         </div>
         <span class="bento-footer">BROWSE LIBRARY →</span>

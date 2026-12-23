@@ -17,11 +17,13 @@ export default defineConfig({
     '/blogs/WhatWeLeaveBehind/': '/blog/what-we-leave-behind/',
     '/blogs/GlobalWealth/': '/blog/global-wealth-and-longevity/',
 
-    // Legacy mourtallah.bearblog.dev routes
+    // Legacy mourtallah.bearblog.dev & retired Daily Log routes
     '/getting-started/': '/blog/getting-started/',
     '/what-we-leave-behind/': '/blog/what-we-leave-behind/',
     '/the-go-giver/': '/library/the-go-giver/',
-    '/daily_notes_1/': '/daily-log/core-kubernetes/',
+    '/daily_notes_1/': '/library/core-kubernetes/',
+    '/daily-log/': '/library/',
+    '/daily-log/core-kubernetes/': '/library/core-kubernetes/',
     '/feed/': '/feed.xml',
   },
 });
