@@ -9,6 +9,7 @@ npm install
 npm run dev      # http://localhost:4321
 npm run build    # outputs static site to ./dist
 npm run preview  # preview production build locally
+npm run build:paper -- <slug>  # regenerate Tufte PDF + LinkedIn 4:5 PDF from src/content/blog/<slug>.md
 ```
 
 ## Writing New Content
