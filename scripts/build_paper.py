@@ -404,7 +404,7 @@ figure.editorial-figure {
 .chart-panel { justify-content: flex-start !important; }
 .lookbook-grid { gap: 10px !important; }
 .lookbook-card { padding: 8px !important; background: #f8faf9 !important; border-color: #d8dee3 !important; }
-.lookbook-img-wrap { height: 122px !important; background: #ffffff !important; border-color: #e5e7eb !important; }
+.lookbook-img-wrap { height: 158px !important; background: #ffffff !important; border-color: #e5e7eb !important; overflow: hidden !important; }
 .lookbook-rank { font-size: 9px !important; }
 .lookbook-name { font-size: 11px !important; }
 .lookbook-film { font-size: 9.5px !important; }
@@ -824,7 +824,7 @@ html, body {
 .slide-fig-wrap .stage-list { font-size: 15.5px !important; line-height: 1.48 !important; }
 .slide-fig-wrap .lookbook-grid { gap: 14px !important; }
 .slide-fig-wrap .lookbook-card { padding: 12px !important; }
-.slide-fig-wrap .lookbook-img-wrap { height: 175px !important; }
+.slide-fig-wrap .lookbook-img-wrap { height: 195px !important; overflow: hidden !important; }
 .slide-fig-wrap .lookbook-rank { font-size: 12px !important; }
 .slide-fig-wrap .lookbook-name { font-size: 15px !important; }
 .slide-fig-wrap .lookbook-film { font-size: 13px !important; }

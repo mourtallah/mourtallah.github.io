@@ -1897,41 +1897,151 @@ details[open] > summary {
 .lookbook-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
+  gap: 0.85rem;
 }
 
 .lookbook-card {
-  padding: 0.65rem;
+  position: relative;
+  padding: 0.7rem;
   border-radius: 9px;
   background: var(--bg-subtle);
   border: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
+  cursor: zoom-in;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lookbook-card:hover {
+  z-index: 30;
+  border-color: var(--accent-border);
 }
 
 .lookbook-img-wrap {
   width: 100%;
-  height: 148px;
+  height: 206px;
   border-radius: 7px;
-  background: rgba(255, 255, 255, 0.96);
+  background: #ffffff;
   border: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
-  padding: 0.35rem;
+  overflow: visible;
+  padding: 0.25rem;
+  position: relative;
 }
 
 .lookbook-img-wrap img {
   max-width: 100%;
   max-height: 100%;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
   display: block;
   margin: 0 !important;
-  border: none !important;
-  border-radius: 0 !important;
+  border: 1px solid transparent !important;
+  border-radius: 6px !important;
   box-shadow: none !important;
+  background: #ffffff;
+  transform-origin: center center;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.2s ease;
+}
+
+.lookbook-card:hover .lookbook-img-wrap img {
+  transform: scale(1.72);
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.52) !important;
+  border-color: var(--border-strong) !important;
+  padding: 8px;
+  position: relative;
+  z-index: 40;
+}
+
+.lookbook-card:nth-child(3n + 1):hover .lookbook-img-wrap img {
+  transform-origin: left center;
+}
+
+.lookbook-card:nth-child(3n):hover .lookbook-img-wrap img {
+  transform-origin: right center;
+}
+
+.lookbook-lightbox {
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--surface-strong);
+  color: var(--text);
+  max-width: min(92vw, 760px);
+  width: fit-content;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72);
+  overflow: hidden;
+  margin: auto;
+}
+
+.lookbook-lightbox::backdrop {
+  background: rgba(5, 7, 12, 0.8);
+  backdrop-filter: blur(8px);
+}
+
+.lookbook-lightbox-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 1.1rem 1.05rem;
+}
+
+.lookbook-lightbox-stage {
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lookbook-lightbox-stage img {
+  max-width: min(82vw, 680px);
+  max-height: 70vh;
+  object-fit: contain;
+  display: block;
+}
+
+.lookbook-lightbox-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.lookbook-lightbox-title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--heading);
+}
+
+.lookbook-lightbox-sub {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.lookbook-lightbox-close {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.35rem 0.65rem;
+  cursor: pointer;
+}
+
+.lookbook-lightbox-close:hover {
+  color: var(--heading);
+  border-color: var(--accent-border);
 }
 
 .lookbook-rank {
