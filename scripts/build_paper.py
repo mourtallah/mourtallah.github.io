@@ -14,7 +14,9 @@ Requirements:
 from __future__ import annotations
 
 import argparse
+import base64
 import html as html_lib
+import mimetypes
 import re
 import shutil
 import subprocess
@@ -278,9 +280,9 @@ def md_inline_to_latex(text: str, *, allow_urls: bool = True) -> str:
 
     text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", handle_link, text)
 
-    # 3. Bold **...**
+    # 3. Bold **...** (non-greedy so nested *italic* inside **bold** parses cleanly)
     text = re.sub(
-        r"\*\*([^*]+)\*\*",
+        r"\*\*(.+?)\*\*",
         lambda m: stash(rf"\textbf{{{md_inline_to_latex(m.group(1), allow_urls=allow_urls)}}}"),
         text,
     )
@@ -400,6 +402,12 @@ figure.editorial-figure {
 .stage-title { font-size: 12px !important; }
 .stage-list { font-size: 10.5px !important; line-height: 1.42 !important; }
 .chart-panel { justify-content: flex-start !important; }
+.lookbook-grid { gap: 10px !important; }
+.lookbook-card { padding: 8px !important; background: #f8faf9 !important; border-color: #d8dee3 !important; }
+.lookbook-img-wrap { height: 122px !important; background: #ffffff !important; border-color: #e5e7eb !important; }
+.lookbook-rank { font-size: 9px !important; }
+.lookbook-name { font-size: 11px !important; }
+.lookbook-film { font-size: 9.5px !important; }
 .editorial-figure figcaption {
   margin-top: 10px !important;
   padding-top: 7px !important;
@@ -410,6 +418,21 @@ figure.editorial-figure {
   color: #5b6472 !important;
 }
 """
+
+
+def inline_local_images(html_str: str) -> str:
+    """Replace root-relative /images/... URLs with base64 data URIs for Playwright PDF rendering."""
+    def repl(m: re.Match[str]) -> str:
+        rel_url = m.group(1)
+        local_path = SITE_DIR / "public" / rel_url.lstrip("/")
+        if not local_path.exists():
+            return m.group(0)
+        mime, _ = mimetypes.guess_type(str(local_path))
+        mime = mime or "image/png"
+        b64 = base64.b64encode(local_path.read_bytes()).decode("ascii")
+        return f'src="data:{mime};base64,{b64}"'
+
+    return re.sub(r'src="(/images/[^"]+)"', repl, html_str)
 
 
 def render_tufte_figures(
@@ -450,16 +473,17 @@ def render_tufte_figures(
                 continue
 
             fig_num += 1
-            # Wide figure (SVG system map) uses fullwidth figure*
-            is_wide = bool(soup.select_one("svg[viewBox^='0 0 7']"))
+            # Wide figure (SVG system map or 3-column lookbook grid) uses fullwidth figure*
+            is_wide = bool(soup.select_one("svg[viewBox^='0 0 7'], .lookbook-grid"))
             w_px = 740 if is_wide else 560
 
             # Keep fine-print figcaption inside the chart graphic
             page = browser.new_page(viewport={"width": w_px, "height": 1100})
+            fig_html_inlined = inline_local_images(blk["html"])
             html_doc = (
                 "<!doctype html><html><head><meta charset='utf-8'>"
                 f"<style>{editorial_css}\n{TUFTE_PRINT_CSS}</style>"
-                f"</head><body><div id='fig-root' style='width:{w_px}px'>{blk['html']}</div></body></html>"
+                f"</head><body><div id='fig-root' style='width:{w_px}px'>{fig_html_inlined}</div></body></html>"
             )
             page.set_content(html_doc, wait_until="load")
             box = page.locator("#fig-root").bounding_box()
@@ -798,6 +822,12 @@ html, body {
 .slide-fig-wrap .stage-month { font-size: 13px !important; }
 .slide-fig-wrap .stage-title { font-size: 19px !important; }
 .slide-fig-wrap .stage-list { font-size: 15.5px !important; line-height: 1.48 !important; }
+.slide-fig-wrap .lookbook-grid { gap: 14px !important; }
+.slide-fig-wrap .lookbook-card { padding: 12px !important; }
+.slide-fig-wrap .lookbook-img-wrap { height: 175px !important; }
+.slide-fig-wrap .lookbook-rank { font-size: 12px !important; }
+.slide-fig-wrap .lookbook-name { font-size: 15px !important; }
+.slide-fig-wrap .lookbook-film { font-size: 13px !important; }
 .slide-fig-wrap .kpi-num { font-size: 32px !important; }
 .slide-fig-wrap .kpi-desc { font-size: 15px !important; }
 .slide-fig-wrap .waffle-grid { grid-template-columns: repeat(7, 36px) !important; gap: 7px !important; }
@@ -994,9 +1024,11 @@ def build_linkedin_pdf(
 
         if sd["kind"] == "cover":
             tag_pills = "".join(f'<span class="cover-tag">#{html_lib.escape(str(t))}</span>' for t in tags)
+            tag_set = {str(t).lower() for t in tags}
+            cover_eyebrow = "TASTE LOG · SWIPE →" if ("taste-log" in tag_set or "culture" in tag_set) else "TECHNICAL BRIEF · SWIPE →"
             body_html = (
                 f'<div class="slide-body">'
-                f'<div class="cover-eyebrow">TECHNICAL BRIEF · SWIPE →</div>'
+                f'<div class="cover-eyebrow">{cover_eyebrow}</div>'
                 f'<h1 class="cover-title">{html_lib.escape(title)}</h1>'
                 f'<p class="cover-desc">{md_inline_to_html(desc)}</p>'
                 f'<div class="cover-tags">{tag_pills}</div>'
@@ -1005,11 +1037,12 @@ def build_linkedin_pdf(
         elif sd["kind"] == "figure_slide":
             sec_title = html_lib.escape(sd["section"])
             lead_html = f'<p class="slide-lead">{md_inline_to_html(sd["lead"])}</p>' if sd["lead"] else ""
+            fig_inlined = inline_local_images(sd["fig_html"])
             body_html = (
                 f'<div class="slide-body">'
                 f'<h2 class="slide-h2">{sec_title}</h2>'
                 f'{lead_html}'
-                f'<div class="slide-fig-wrap">{sd["fig_html"]}</div>'
+                f'<div class="slide-fig-wrap">{fig_inlined}</div>'
                 f'</div>'
             )
         elif sd["kind"] == "code_slide":
