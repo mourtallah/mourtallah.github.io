@@ -44,7 +44,7 @@ What makes this incident worth sitting with isn't one vendor's bug. It's what it
 <text x="28" y="156" font-family="var(--font-sans)" font-size="11.5" fill="var(--text)">SKILL.md, plugins &amp; MCPs</text>
 <text x="28" y="173" font-family="var(--font-sans)" font-size="11.5" fill="var(--muted)">executing with repo access</text>
 <rect x="28" y="191" width="164" height="32" rx="6" fill="var(--surface-strong)" stroke="var(--border)" />
-<text x="38" y="211" font-family="var(--font-mono)" font-size="10.5" fill="var(--heading)">39/49 no gain · +451% tok</text>
+<text x="36" y="211" font-family="var(--font-mono)" font-size="9.8" fill="var(--heading)">39/49 no gain · +451% tok</text>
 <line x1="206" y1="163" x2="246" y2="163" stroke="var(--muted)" stroke-width="1.8" marker-end="url(#arrow-muted)" />
 <rect x="252" y="42" width="216" height="242" rx="12" fill="var(--surface-strong)" stroke="var(--border-strong)" stroke-width="1.5" />
 <text x="360" y="67" text-anchor="middle" font-family="var(--font-mono)" font-size="10" letter-spacing="1.4" fill="var(--muted)">DEVELOPER MACHINE</text>
