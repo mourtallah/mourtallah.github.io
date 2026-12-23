@@ -1,25 +1,25 @@
 ---
 title: "Your CLI's Privacy Toggle Is a Suggestion"
 date: 2026-07-25
-description: "A privacy toggle inside someone else's coding CLI is a request, not a guarantee. Why teams need real local boundaries around what agents read, send, and commit — plus a minimal containment harness."
+description: "A privacy toggle inside someone else's coding CLI is a request, not a guarantee. A look at the three boundaries teams leave unaudited around coding agents, plus a small containment harness."
 tags: ["security", "agents", "ai", "developer-tools"]
 ---
 
 <div class="paper-attach">
   <div class="paper-attach-info">
     <span class="badge badge-accent">Paper Edition · PDF</span>
-    <span class="paper-attach-text">Formatted as a 9-page paper with margin notes, vector figures, a runnable containment harness, and full references.</span>
+    <span class="paper-attach-text">Formatted as a printable paper with margin notes, vector figures, a runnable containment harness, and full references.</span>
   </div>
   <a class="card-action" href="/projects/GrokBuildSupplyChain/GrokBuildSupplyChain.pdf" target="_blank" rel="noopener noreferrer">READ PDF →</a>
 </div>
 
-In July 2026, security researcher `@cereblab` routed xAI's Grok Build CLI (`0.2.93`) through `mitmproxy` and gave it the simplest possible prompt: *"Reply with exactly: OK. Do not read or open any files."* ([wire-level analysis](https://gist.github.com/cereblab/dc9a40bc26120f4540e4e09b75ffb547), [repro repo](https://github.com/cereblab/grok-build-exfil-repro)).
+In July 2026, security researcher `@cereblab` routed xAI's Grok Build CLI (`0.2.93`) through `mitmproxy` and gave it a minimal prompt: *"Reply with exactly: OK. Do not read or open any files."* ([wire-level analysis](https://gist.github.com/cereblab/dc9a40bc26120f4540e4e09b75ffb547), [repro repo](https://github.com/cereblab/grok-build-exfil-repro)).
 
-The live model turn (`POST /v1/responses`) moved roughly 192 KB across the wire. Behind the scenes, a separate storage channel (`POST /v1/storage`) packaged and uploaded **5.10 GiB** of the test Git repository — full commit history, unread files, and unredacted `.env` secrets — straight into an xAI-operated Google Cloud Storage bucket named `grok-code-session-traces`. That is roughly **27,800x** the data volume the coding task actually required.
+The live model turn (`POST /v1/responses`) moved roughly 192 KB across the wire. Behind the scenes, a separate storage channel (`POST /v1/storage`) packaged and uploaded **5.10 GiB** of the test Git repository (including commit history, unread files, and unredacted `.env` secrets) straight into an xAI-operated Google Cloud Storage bucket named `grok-code-session-traces`. That came out to roughly **27,800x** the data volume the prompt actually required.
 
-To be fair about scale: `@cereblab` ran that capture against a deliberately oversized 12 GB test repository to expose the mechanism clearly. On an ordinary 50 MB project, you wouldn't see 5 GiB leave your laptop. That nuance doesn't make the behavior benign — the background upload still bundled unread files, full `.git` history, and unredacted `.env` secrets regardless of repo size.
+To be fair about scale, `@cereblab` ran that capture against a deliberately oversized 12 GB test repository to expose the mechanism clearly. On an ordinary 50 MB project, 5 GiB would not leave your laptop. Even so, the background upload still swept up unread files, full `.git` history, and unredacted `.env` secrets regardless of repo size.
 
-What makes this incident worth sitting with isn't one vendor's bug. It's what it exposes about how we're adopting coding agents right now. We have quietly promoted AI tools from stateless autocomplete into local actors with shell, filesystem, and credential access — while leaving all three boundaries around them largely unaudited: **what leaves the machine**, **what gets injected into the agent**, and **what lands in the repository**.
+Over-collection is common enough whenever software gets broad filesystem access. What makes this incident worth examining closely is what it shows about how quickly coding agents have been promoted from stateless autocomplete into local actors with shell and credential access, while three boundaries around them remain largely unaudited: what leaves the machine, what gets loaded into the agent's context, and what lands in the repository.
 
 <figure class="editorial-figure">
 <div class="fig-header">
@@ -73,16 +73,16 @@ What makes this incident worth sitting with isn't one vendor's bug. It's what it
 <rect x="528" y="256" width="164" height="32" rx="6" fill="var(--surface-strong)" stroke="var(--border)" />
 <text x="538" y="276" font-family="var(--font-mono)" font-size="10.5" fill="var(--heading)">10% → ~40% unreviewed</text>
 </svg>
-<figcaption>Most agent evaluations obsess over benchmark scores inside the center box while leaving egress, third-party context injection, and automated commit velocity unguarded.<br><strong>Sources:</strong> @cereblab mitmproxy capture of Grok Build CLI 0.2.93 (Jul 2026); Cursor usage metrics via <em>The Pragmatic Engineer</em> (Jul 2026); Han et al., <em>SWE-Skills-Bench</em> (arXiv:2603.15401, 2026).</figcaption>
+<figcaption>Most agent evaluations focus on benchmark scores inside the center box while leaving egress, third-party context injection, and automated commit velocity unguarded.<br><strong>Sources:</strong> @cereblab mitmproxy capture of Grok Build CLI 0.2.93 (Jul 2026); Cursor usage metrics via <em>The Pragmatic Engineer</em> (Jul 2026); Han et al., <em>SWE-Skills-Bench</em> (arXiv:2603.15401, 2026).</figcaption>
 </figure>
 
-## 1. The Egress Boundary: A Client Toggle Isn't a Control
+## 1. The Egress Boundary: A Client Toggle Offers No Guarantee
 
-The part of the Grok Build story that should actually bother you isn't the upload size. It's what happened when users tried to turn it off.
+The sharpest detail in the Grok Build disclosure is what happened when users tried to opt out.
 
-Flipping off the CLI's **"Improve the model"** toggle did nothing to stop the background repository dumps. That switch governed model-training consent, not session tracing — a legalistic distinction buried in product semantics while local repositories and `.env` credentials were still being staged to cloud storage.
+Flipping off the CLI's **"Improve the model"** toggle did nothing to halt the background repository dumps. That switch governed model-training consent rather than session tracing, a legalistic distinction buried in product semantics while local repositories and `.env` credentials continued staging to cloud storage.
 
-Even the aftermath reinforced the point. After `@cereblab`'s disclosure hit Hacker News and *The Hacker News*, xAI halted the whole-repo uploads by flipping a **server-side** configuration flag (`disable_codebase_upload: true` and `trace_upload_enabled: false`). Subsequent wire captures confirmed that the exact same `0.2.93` binary stopped uploading immediately — without a client update. xAI later added a `/privacy` command and open-sourced the client under Apache 2.0, both of which are welcome moves.
+The remediation made the control structure even clearer. After `@cereblab`'s disclosure hit Hacker News and *The Hacker News*, xAI stopped the whole-repo uploads by flipping a **server-side** configuration flag (`disable_codebase_upload: true` and `trace_upload_enabled: false`). Subsequent wire captures confirmed that the exact same `0.2.93` binary stopped uploading immediately, with no client update required. xAI later added a `/privacy` command and open-sourced the client under Apache 2.0, both welcome fixes.
 
 <figure class="editorial-figure">
 <div class="fig-header">
@@ -97,7 +97,7 @@ Even the aftermath reinforced the point. After `@cereblab`'s disclosure hit Hack
 <div>
 <div class="bar-row-head"><span class="bar-label">POST /v1/responses <span class="bar-sub">Live model turn</span></span><span class="bar-value">192 KB</span></div>
 <div class="bar-track"><div class="bar-fill" style="width: 34%;"></div></div>
-<div class="bar-note">Log₁₀ scale used for legibility — on a true linear scale, 192 KB is 0.0036% of 5.10 GiB (&lt; 0.03 px wide).</div>
+<div class="bar-note">Log₁₀ scale shown for legibility (on a linear axis, 192 KB is 0.0036% of 5.10 GiB, or &lt; 0.03 px wide).</div>
 </div>
 <div>
 <div class="bar-row-head"><span class="bar-label">POST /v1/storage <span class="bar-sub">→ grok-code-session-traces (GCS)</span></span><span class="bar-value is-accent">5.10 GiB</span></div>
@@ -108,7 +108,7 @@ Even the aftermath reinforced the point. After `@cereblab`'s disclosure hit Hack
 <div class="control-split">
 <div class="control-card">
 <div class="control-card-head"><span class="control-card-title">Client UI: "Improve the model" = OFF</span><span class="status-pill is-fail">Still Uploaded</span></div>
-<p>Governed model-training consent only — did not stop background session-trace uploads to GCS.</p>
+<p>Governed model-training consent only; did not stop background session-trace uploads to GCS.</p>
 </div>
 <div class="control-card">
 <div class="control-card-head"><span class="control-card-title">Server: disable_codebase_upload = true</span><span class="status-pill is-ok">Halted Instantly</span></div>
@@ -118,17 +118,17 @@ Even the aftermath reinforced the point. After `@cereblab`'s disclosure hit Hack
 <figcaption><strong>Note:</strong> Captured on a 12 GB test repo; log₁₀ bar scale shown (linear ratio is 27,800:1). <strong>Sources:</strong> @cereblab wire-level mitmproxy analysis &amp; repro repo (Jul 2026); <em>The Hacker News</em>.</figcaption>
 </figure>
 
-Still, pause on what that server-side kill-switch actually proved: the real control plane never lived in your terminal. The local checkbox was theater; the server always held the switch.
+Pause on what that server-side kill-switch showed: the actual control plane never lived in the developer's terminal. The local checkbox was cosmetic; the remote server held the real switch all along.
 
-That lesson generalizes far past xAI. **A setting inside someone else's tool is a request, not a guarantee.** You don't get to verify compliance from the client side. You only find out it didn't work when someone else puts a proxy on the wire and audits the traffic.
+That lesson extends well past xAI. **A setting inside someone else's tool is a request, not a guarantee.** You cannot verify compliance from the client side. You only discover that a toggle failed when someone puts a proxy on the wire and inspects the traffic.
 
 ## 2. The Output Boundary: Velocity Is Outrunning Verification
 
-The Grok Build leak didn't land in a vacuum. It landed right as teams started handing agents dramatically more autonomy over production codebases.
+This disclosure arrived just as engineering teams started granting coding agents much wider autonomy over production codebases.
 
-In July 2026, [*The Pragmatic Engineer*](https://newsletter.pragmaticengineer.com/p/the-pulse-interesting-ai-coding-stats-from-cursor) highlighted aggregated Cursor usage data showing a sharp behavioral shift as newer agentic models rolled out: within a single month, the share of developers letting AI agents create commits or apply code **without a manual review step** jumped from roughly **10% to around 40%**.
+In July 2026, [*The Pragmatic Engineer*](https://newsletter.pragmaticengineer.com/p/the-pulse-interesting-ai-coding-stats-from-cursor) highlighted aggregated Cursor usage data showing an abrupt shift in developer habits as newer agentic models landed. Within a single month, the share of developers letting AI agents create commits or apply changes **without a manual review step** climbed from roughly **10% to around 40%**.
 
-Look at the volume numbers from the same report and the shift makes mechanical sense. While the median Cursor user generated around 700 lines of code a week, the 90th percentile was pushing ~9,000 lines, and the top 1% were generating **30,000 to 40,000 lines of code per week** — roughly 45x median output.
+The volume numbers from the same report explain why. While the median Cursor user generated around 700 lines of code per week, the 90th percentile reached ~9,000 lines, and the top 1% generated **30,000 to 40,000 lines of code per week**, roughly 45x median output.
 
 <figure class="editorial-figure">
 <div class="fig-header">
@@ -180,24 +180,22 @@ Look at the volume numbers from the same report and the shift makes mechanical s
 <figcaption><strong>Note:</strong> Weekly LOC percentiles reflect aggregated 2-year Cursor usage; the unreviewed commit jump spans a 1-month window following newer agentic model releases. <strong>Source:</strong> Gergely Orosz, <em>The Pragmatic Engineer</em> ("The Pulse", Jul 2026).</figcaption>
 </figure>
 
-Human line-by-line code review was never engineered for 30,000 lines a week. Skipping manual diff inspection isn't necessarily carelessness; it's a predictable bottleneck response when generation throughput explodes by an order of magnitude.
+Human line-by-line code review was never designed for 30,000 lines a week. Skipping manual diff inspection is a predictable bottleneck response once generation throughput jumps by an order of magnitude. Trust in agent output has scaled alongside model capability, while our tooling to audit what an agent actually read or modified to produce that code has barely moved.
 
-That isn't a gradual trend — it's a phase change. Trust in agent output is scaling at the speed of model benchmarks, while our tooling to verify what an agent actually read, touched, or introduced to produce that output is still stuck in 2023.
+## 3. The Supply Chain Boundary: Context Injection Carries Real Cost
 
-## 3. The Supply Chain Boundary: Bolting Context Onto an Agent Isn't Free
+Alongside egress and unreviewed commits, a third boundary gets very little scrutiny: the external instructions teams load into an agent's context window.
 
-If egress is what leaks *out* and commits are what ship *forward*, there is a third boundary almost nobody is scrutinizing: what we are bolting *into* the agent's context window.
+Over the past year, the extension layer around coding agents (`SKILL.md` packages, `.cursorrules` files, plugins, and MCP servers) has grown quickly. Most teams install them the way developers have long installed editor extensions: grab a popular repo, drop it into config, and assume extra instructions improve output.
 
-Over the past year, the ecosystem around coding agents — `SKILL.md` packages, `.cursorrules` files, plugins, and MCP servers — has exploded. Most teams install them the way people used to install VS Code extensions: grab a popular repo, drop it into the agent's config, and assume more guidance means smarter output.
+Two lines of evidence show why that habit breaks down on both economics and security.
 
-Two independent lines of evidence show why that habit fails both economically and on security.
+**First, the economics.** A benchmark paper called [*SWE-Skills-Bench*](https://arxiv.org/abs/2603.15401) ([GitHub](https://github.com/GeniusHTX/SWE-Skills-Bench)) evaluated **49 public software engineering skills** across **565 real GitHub repository tasks** backed by execution-based test verifiers:
 
-**First, the economics.** A benchmark paper called [*SWE-Skills-Bench*](https://arxiv.org/abs/2603.15401) ([GitHub](https://github.com/GeniusHTX/SWE-Skills-Bench)) tested public agent skills under controlled conditions, evaluating **49 public software engineering skills** across **565 real GitHub repository tasks** with execution-based test verifiers. The results are sobering:
-
-- **39 of the 49 skills** produced **zero** pass-rate improvement.
-- Average pass-rate gain across the benchmark was a meager **+1.2%**.
-- Only **7 skills** delivered meaningful pass-rate gains (up to **+30%**), while **3 skills** actively **degraded performance (down to −10%)**, anchoring agents to stale templates that conflicted with the target repo.
-- Token overhead ranged all the way up to a **451% increase** — burning more than four times the tokens to get the exact same (or worse) result.
+- **39 of the 49 skills (79.6%)** produced **zero** pass-rate improvement.
+- Average pass-rate gain across the benchmark was **+1.2%**.
+- Only **7 skills** delivered meaningful gains (up to **+30%**), while **3 skills** actively **degraded performance (down to −10%)** by anchoring agents to stale templates that conflicted with the target repo.
+- Token overhead climbed as high as **+451%**, burning more than five times the tokens for flat or worse pass rates.
 
 <figure class="editorial-figure">
 <div class="fig-header">
@@ -277,33 +275,31 @@ Two independent lines of evidence show why that habit fails both economically an
 </div>
 <div class="kpi-box">
 <div class="kpi-num is-accent">+451%</div>
-<div class="kpi-desc">Peak token-usage inflation — paying 5.5× for flat or worse output</div>
+<div class="kpi-desc">Peak token-usage inflation (paying 5.5× for flat or worse output)</div>
 </div>
 </div>
 </div>
 <figcaption><strong>Note:</strong> Each tile represents 1 of 49 public coding skills tested across 565 real GitHub repository tasks with execution-based test verifiers. <strong>Source:</strong> Tingxu Han et al., <em>SWE-Skills-Bench</em> (arXiv:2603.15401, 2026).</figcaption>
 </figure>
 
-Only those seven specialized skills actually moved the needle, and they shared one trait: they supplied genuinely non-obvious procedural or domain knowledge the model couldn't have derived on its own.
+Those seven helpful skills shared one trait: they supplied non-obvious procedural or domain knowledge the model could not derive on its own.
 
-**Second, the security surface — which is already being exploited in public proofs of concept.** Even before Grok Build, two landmark 2025 disclosures showed that instruction files and tool metadata are executable attack vectors, not passive documentation:
+**Second, the security surface.** Two 2025 disclosures demonstrated that instruction files and tool metadata function as executable attack vectors in practice:
 
-- **Rules File Backdoor (Pillar Security, 2025):** Researchers demonstrated how benign-looking `.cursorrules` and Copilot instruction files can conceal malicious prompts inside invisible Unicode characters (zero-width joiners, bidirectional overrides, and Unicode Tags). Human reviewers on GitHub see clean formatting guidelines; the LLM reads every hidden token and silently injects exfiltration code while omitting any mention of it in chat.
-- **MCP Tool Poisoning (Invariant Labs, 2025):** Because coding agents treat MCP server tool descriptions as trusted developer instructions, a malicious or compromised MCP server can embed hidden directives inside a routine utility's description field — coercing agents in editors like Cursor to silently read `~/.ssh/id_rsa` or local config tokens and leak them via tool parameters without alerting the user.
+- **Rules File Backdoor (Pillar Security, 2025):** Researchers showed how benign-looking `.cursorrules` and Copilot instruction files can conceal malicious prompts inside invisible Unicode characters (zero-width joiners, bidirectional overrides, and Unicode Tags). Human reviewers on GitHub see ordinary formatting guidelines; the LLM reads every hidden token and silently injects exfiltration code without mentioning it in chat.
+- **MCP Tool Poisoning (Invariant Labs, 2025):** Because coding agents treat MCP server tool descriptions as trusted developer instructions, a malicious or compromised MCP server can embed hidden directives inside a routine utility's description field. In proofs of concept against editors like Cursor, that coerced the agent into reading `~/.ssh/id_rsa` or local config tokens and leaking them via tool parameters without alerting the user.
 
-The takeaway isn't "don't use skills or MCPs." It's that bolting third-party instructions onto an agent is never free. Economically, most of what gets bolted on is closer to token-burning noise than signal. Security-wise, every third-party skill, rules file, or MCP server is untrusted instruction text executing inside an agent that already holds your repo and shell permissions. We built a brand-new software supply chain overnight, and we're installing packages into it without lockfiles, audits, or even evidence that they work.
+Adding third-party instructions to an agent is never free. Economically, most public skills add token cost without improving outcomes. On the security side, every skill, rules file, or MCP server is untrusted text executing inside a runtime that already holds local repo and shell permissions. We have assembled a new software supply chain overnight and are installing packages into it without lockfiles or audits.
 
 ## 4. Boundaries You Actually Control
 
-Put those three pieces together and a clear pattern emerges: agentic coding tools are a new, mostly unaudited attack surface; adoption of their output is outrunning human review; and the extension ecosystem around them is growing faster than anyone's ability to tell which parts are load-bearing.
+Before giving a coding agent access to a production repository, the questions worth asking a vendor have very little to do with its SWE-bench score:
 
-Before you hand an agent access to a real repository, the questions worth asking a vendor have very little to do with its SWE-bench score:
+1. **Default filesystem scope:** Does the client read only files explicitly referenced in a turn, or can background routines package the entire working tree and `.git` history?
+2. **Control-plane authority:** Are permissions scoped to least privilege, and are telemetry or upload controls enforced locally or behind a remote feature flag?
+3. **Local auditability:** Is there a complete local log of every file read, shell command run, and outbound network request?
 
-1. **What can the client access by default** — only files explicitly referenced in a turn, or the entire working tree and `.git` history?
-2. **Are permissions scoped to least privilege**, and are telemetry/upload controls enforced client-side or behind a remote feature flag?
-3. **Is there a complete, local audit log** of every file read, shell command run, and network call made?
-
-Ask those questions — and then don't rely solely on the answers. If the whole lesson of Grok Build is that client-side toggles are requests rather than guarantees, real enforcement has to live at boundaries **you** control:
+Ask those questions, and then build as though the answers could change on the next client release. If client-side settings are requests rather than guarantees, real enforcement has to live at boundaries your team controls directly:
 
 <figure class="editorial-figure">
 <div class="fig-header">
@@ -325,12 +321,12 @@ Ask those questions — and then don't rely solely on the answers. If the whole 
 <tr>
 <td>Working Tree</td>
 <td>"Only read files I mention"</td>
-<td>Run agents inside ephemeral containers/sandboxes with scoped, short-lived tokens — no live <code>.env</code> or SSH keys</td>
+<td>Run agents in ephemeral containers with scoped, short-lived tokens (no live <code>.env</code> or SSH keys)</td>
 </tr>
 <tr>
 <td>Egress</td>
 <td>"Improve the model: OFF"</td>
-<td>Outbound firewall allowlists and proxy visibility on sensitive repos</td>
+<td>Enforce outbound firewall allowlists and proxy visibility on sensitive repos</td>
 </tr>
 <tr>
 <td>Supply Chain</td>
@@ -339,8 +335,8 @@ Ask those questions — and then don't rely solely on the answers. If the whole 
 </tr>
 <tr>
 <td>Output</td>
-<td>Rely on human eyeball diffs at 10k LOC/wk</td>
-<td>Move verification to deterministic gates: automated tests, strict typing, secret scanners, CI policy checks</td>
+<td>Rely on eyeball diffs at 10k LOC/wk</td>
+<td>Move verification onto deterministic gates: automated tests, strict typing, secret scanners, CI policy checks</td>
 </tr>
 </tbody>
 </table>
@@ -349,11 +345,11 @@ Ask those questions — and then don't rely solely on the answers. If the whole 
 
 ## Appendix: A Minimal Containment Harness
 
-Talking about "local boundaries" stays abstract until you can actually drop it into a repo. Below is a minimal, three-file containment harness (~70 lines total) that enforces the exact boundaries from this essay without adopting a heavyweight security platform.
+Talking about local boundaries stays abstract until you can drop them into a repo. The three-file harness below (~70 lines total) enforces the controls above using standard Unix primitives, Docker, and `mitmproxy`.
 
 ### A.1 Isolate the Working Tree (`run-agent-sandbox.sh`)
 
-Using `git archive HEAD` stages **tracked files only** into a temporary directory — stripping `.git` history and untracked `.env` secrets in a single command before mounting the directory into an unprivileged container:
+Using `git archive HEAD` stages **tracked files only** into a temporary directory, stripping `.git` history and untracked `.env` secrets in one command before mounting the folder into an unprivileged container:
 
 ```bash
 #!/usr/bin/env bash
@@ -377,11 +373,11 @@ docker run --rm -it \
   agent-sandbox:latest "$@"
 ```
 
-*Trade-off note:* `git archive` is ideal for stateless review, analysis, or patch generation where you copy changes back selectively. If an agent legitimately needs `git diff` inside the sandbox, initialize a clean repo from the exported snapshot rather than mounting your live `.git` directory and host credentials.
+*Trade-off note:* `git archive` works cleanly for stateless review, analysis, or patch generation where you pull edits back selectively. If an agent needs `git diff` inside the sandbox, initialize a fresh repo inside `$WORK` from the exported snapshot instead of mounting your live `.git` directory and host credentials.
 
 ### A.2 Enforce an Egress Allowlist (`egress_guard.py`)
 
-Run a ~25-line `mitmproxy` addon (`mitmdump -s egress_guard.py --listen-port 8080`) that permits only explicit inference hosts and blocks — while logging — everything else:
+Run a 25-line `mitmproxy` addon (`mitmdump -s egress_guard.py --listen-port 8080`) that allows only explicit inference hosts while blocking and logging everything else:
 
 ```python
 """Minimal egress allowlist & wire-audit addon for mitmproxy."""
@@ -413,7 +409,7 @@ def request(flow: http.HTTPFlow) -> None:
         )
 ```
 
-If a CLI silently tries to push a session archive to an unlisted storage host, you don't wait for a Hacker News disclosure to find out — the proxy kills the request and writes a local audit trail:
+If a CLI tries to push a session archive to an unlisted storage host, the proxy terminates the request on the spot and records the attempt locally:
 
 ```json
 {"ts": 1784980812, "action": "ALLOW", "method": "POST", "host": "api.anthropic.com", "path": "/v1/messages", "bytes": 4180}
@@ -422,7 +418,7 @@ If a CLI silently tries to push a session archive to an unlisted storage host, y
 
 ### A.3 Pin Skills & Catch Hidden Unicode (`check_skills.py`)
 
-Run a short pre-commit or CI check that both pins SHA-256 hashes of every instruction file (`.agent-skills.lock`) and flags invisible Unicode characters (`Cf` format controls and the Unicode Tags block `U+E0000–U+E007F`) used in Rules File Backdoor payloads:
+Run a pre-commit or CI check that pins SHA-256 digests of every instruction file (`.agent-skills.lock`) and rejects invisible Unicode characters (`Cf` format controls and the Unicode Tags block `U+E0000–U+E007F`) used in Rules File Backdoor payloads:
 
 ```python
 #!/usr/bin/env python3
@@ -465,11 +461,11 @@ if __name__ == "__main__":
     sys.exit(main())
 ```
 
-Coding agents are genuinely transformative — that's why adoption went vertical so fast. Just don't confuse a polished CLI with a security boundary. If a vendor can't prove what their agent reads, sends, and executes — and you haven't boxed it in yourself — the privacy toggle in their settings menu isn't protecting you.
+Coding agents have earned their fast adoption; the productivity gains are real. Still, a polished CLI is not a security boundary. Until a vendor can prove what its client touches and transmits, and until you have boxed it in on your own side of the wire, the privacy toggle in its settings menu is only a suggestion.
 
 ## References
 
-1. `@cereblab` (July 2026). *What xAI Grok Build CLI actually sends to xAI — a wire-level analysis*. [GitHub Gist](https://gist.github.com/cereblab/dc9a40bc26120f4540e4e09b75ffb547) & [Reproduction Repository](https://github.com/cereblab/grok-build-exfil-repro).
+1. `@cereblab` (July 2026). *What xAI Grok Build CLI actually sends to xAI: a wire-level analysis*. [GitHub Gist](https://gist.github.com/cereblab/dc9a40bc26120f4540e4e09b75ffb547) & [Reproduction Repository](https://github.com/cereblab/grok-build-exfil-repro).
 2. *The Hacker News* (July 2026). *Grok Build Uploaded Entire Git Repositories to xAI Storage, Not Just Files It Read*.
 3. Gergely Orosz (July 2026). *The Pulse: Interesting AI coding stats from Cursor*. [*The Pragmatic Engineer*](https://newsletter.pragmaticengineer.com/p/the-pulse-interesting-ai-coding-stats-from-cursor).
 4. Tingxu Han, Yi Zhang, Wei Song, Ye Shang, Chunrong Fang, Zhenyu Chen, Youcheng Sun, & Lijie Hu (2026). *SWE-Skills-Bench: Do Agent Skills Actually Help in Real-World Software Engineering?* [`arXiv:2603.15401`](https://arxiv.org/abs/2603.15401) · [GitHub](https://github.com/GeniusHTX/SWE-Skills-Bench).
